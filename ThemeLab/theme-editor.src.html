@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strawberry — редактор палитр (этап 3)</title>
+<link rel="stylesheet" href="themes.css">
+<style>
+:root{--st-font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--st-mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  --st-r:12px;--st-r-sm:8px;--st-r-pill:9999px}
+/* Оформление самого редактора (панели, кнопки, ползунки, поля) НЕ зависит от редактируемой
+   палитры: свои переменные --ui-*, которые apply() не перезаписывает. Образец Strawberry
+   (.main/.bubble/.code/...) по-прежнему красится токенами --st-*. */
+:root{--ui-bg:#1f2328;--ui-surface:#252a30;--ui-surface-2:#2b3138;--ui-line:#3d454e;--ui-line-soft:#32383f;
+  --ui-text-1:#d3d9de;--ui-text-2:#9aa3ab;--ui-accent:#7aa7d9;--ui-tint:#2a3440;
+  --ui-primary:#3f7a58;--ui-primary-ink:#eef4f0;--ui-h:#c6d2dc}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ui-bg);color:var(--ui-text-1);font:15px/1.55 var(--st-font)}
+.app{display:flex;gap:14px;padding:14px;align-items:flex-start}
+.side{width:392px;flex:none;display:flex;flex-direction:column;gap:12px;position:sticky;top:14px;
+  max-height:calc(100vh - 28px);overflow:auto}
+#editors{max-height:calc(100vh - 330px);min-height:280px;overflow-y:auto;overflow-x:hidden;padding-right:4px}
+#themeList,#savedList{max-height:30vh;overflow:auto}
+#catalog{display:none;margin:8px 0 2px}
+#catalog.open{display:block}
+.curline{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.curline h2{font-size:14px}
+.btn.sm{height:30px;padding:0 8px;font-size:12px;flex:none}
+.btn.sm.icon{width:30px;padding:0;text-align:center}
+.row.exports{flex-wrap:nowrap;margin-top:6px}
+.row.compact{margin-top:6px;gap:5px}
+.row.compact input[type=text]{min-width:90px}
+.swatches{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0 2px}
+.swatches i{width:16px;height:16px;border-radius:4px;border:1px solid var(--ui-line);display:block}
+/* точная настройка H/S/L: показываем только для цветов выбранного элемента образца */
+.fine{display:none;gap:4px;align-items:center;grid-column:1/-1}
+.tok.exact .fine{display:flex}
+.fine input[type=number]{width:56px;height:26px;padding:0 4px;border-radius:6px;border:1px solid var(--ui-line);
+  background:var(--ui-bg);color:var(--ui-text-1);font:inherit;font-size:12px}
+.fine .sl{font-size:11px}
+.card{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--st-r);padding:12px}
+.card h2{font-size:14px;margin:0 0 6px;color:var(--ui-h)}
+.card .sub{font-size:12px;color:var(--ui-text-2);margin:0 0 8px}
+.grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-text-2);margin:12px 0 5px}
+.tbtn{display:block;width:100%;text-align:left;margin:0 0 5px;padding:8px 10px;border-radius:var(--st-r-sm);
+  border:1px solid var(--ui-line);background:var(--ui-surface-2);color:var(--ui-text-1);font:inherit;cursor:pointer}
+.tbtn[aria-pressed="true"]{border-color:var(--ui-accent)}
+.tbtn small{display:block;font-size:11px;color:var(--ui-text-2);margin-top:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn{height:34px;padding:0 12px;border-radius:var(--st-r-sm);border:1px solid var(--ui-line);
+  background:var(--ui-surface-2);color:var(--ui-text-1);font:inherit;cursor:pointer}
+.btn.primary{background:var(--ui-primary);color:var(--ui-primary-ink);border-color:transparent}
+.btn:disabled{opacity:.45}
+.mini{font-size:11px;color:var(--ui-text-2);margin-top:6px}
+.csspanel{border:1px solid var(--ui-line-soft);border-radius:var(--st-r-sm);background:var(--ui-bg);padding:4px 10px 10px;margin-top:8px}
+.csspanel select{height:30px;padding:0 8px;border-radius:6px;border:1px solid var(--ui-line);
+  background:var(--ui-surface-2);color:var(--ui-text-1);font:inherit}
+.csshead{color:var(--ui-text-1);margin-top:8px}
+.csslist{margin:4px 0 0;padding-left:18px;font-size:11px;color:var(--ui-text-2)}
+.csslist li{margin:2px 0}
+input[type=text]{height:30px;padding:0 8px;border-radius:6px;border:1px solid var(--ui-line);
+  background:var(--ui-bg);color:var(--ui-text-1);font:inherit;flex:1;min-width:120px}
+/* редактор токенов: высоту и прокрутку задаёт правило #editors выше, здесь не переопределяем */
+.tok{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:7px 0;border-bottom:1px solid var(--ui-line-soft)}
+.tok.changed{background:var(--ui-tint);border-radius:6px;padding-left:6px}
+.tok .name{font-size:13px}
+.tok .hex{font:11px/1.4 var(--st-mono);color:var(--ui-text-2)}
+.tok .ctl{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+.tok input[type=color]{width:36px;height:26px;border:1px solid var(--ui-line);border-radius:6px;background:transparent;padding:0;flex:none}
+/* ползунки красятся фиксированным цветом интерфейса, а не токеном «Ссылки в чате» */
+.tok input[type=range]{flex:1;accent-color:var(--ui-accent);min-width:60px}
+.tok .sl{font:10px/1 var(--st-mono);color:var(--ui-text-2);width:34px;text-align:right;flex:none}
+.tok .rb{width:24px;height:24px;flex:none;border-radius:6px;border:1px solid var(--ui-line);background:transparent;color:var(--ui-text-2);cursor:pointer;font-size:12px}
+.tok .rb:disabled{opacity:.3}
+/* проверки */
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.chk{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--st-r);padding:12px}
+.chk .wrap{max-height:44vh;overflow:auto}
+.chk h3{font-size:13px;margin:0 0 4px;color:var(--ui-h)}
+.chk .note{font-size:11px;color:var(--ui-text-2);margin:0 0 8px}
+.chk table{width:100%;border-collapse:collapse;font-size:12px}
+.chk th,.chk td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--ui-line-soft);vertical-align:top}
+.chk th{color:var(--ui-text-2);font-weight:500;font-size:11px}
+.chk td.num{font:12px var(--st-mono);text-align:right;white-space:nowrap}
+.bad{color:var(--st-danger)}
+.warned{color:var(--st-warn)}
+.ok{color:var(--st-accent-text)}
+.sum{display:flex;gap:10px;flex-wrap:wrap;font:12px var(--st-mono);color:var(--ui-text-2);margin-top:6px}
+/* превью */
+.main{flex:1;min-width:0}
+.head{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;background:var(--st-surface);
+  border:1px solid var(--st-line);border-radius:var(--st-r);margin-bottom:12px}
+.head .brand{font-weight:700;color:var(--st-h3)}
+.head .meta{font-size:12px;color:var(--st-text-2)}
+.head .pill{margin-left:auto;font-size:12px;color:var(--st-text-2);border:1px solid var(--st-line);
+  background:var(--st-surface-2);border-radius:var(--st-r-pill);padding:5px 12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;flex-direction:column;gap:6px}
+.bubble{padding:14px 16px;border-radius:var(--st-r)}
+.user{align-self:flex-end}
+.user .bubble{background:var(--st-msg-user-bg);color:var(--st-msg-user-ink);border-bottom-right-radius:6px}
+.asst .bubble{background:var(--st-msg-asst-bg);color:var(--st-text-1);border:1px solid var(--st-msg-asst-line);border-bottom-left-radius:6px}
+.meta-line{font-size:12px;color:var(--st-text-2)}
+.bubble h2{font-size:24px;margin:0 0 10px;color:var(--st-h2)}
+.bubble h3{font-size:19px;margin:14px 0 6px;color:var(--st-h3)}
+.bubble h4{font-size:16px;margin:12px 0 4px;color:var(--st-h4)}
+.bubble p{margin:0 0 10px}
+.bubble ul{margin:0 0 10px;padding-left:22px}
+.bubble a{color:var(--st-link)} .bubble a:hover{color:var(--st-link-hover)}
+.bubble code.inline{font:.92em var(--st-mono);background:var(--st-surface-2);border:1px solid var(--st-line-soft);border-radius:6px;padding:1px 5px}
+.bubble blockquote{margin:0 0 10px;padding-left:12px;border-left:3px solid var(--st-line);color:var(--st-text-2)}
+.bubble table{border-collapse:collapse;font-size:14px;margin:0 0 10px}
+.bubble th,.bubble td{border:1px solid var(--st-line);padding:6px 10px;text-align:left}
+.bubble th{color:var(--st-text-2);font-weight:500}
+.bubble mark{background:var(--st-mark);color:var(--st-mark-ink);padding:0 2px;border-radius:3px}
+.bubble mark.hot{background:var(--st-mark-active)}
+.code{border:1px solid var(--st-code-line);border-radius:var(--st-r-sm);background:var(--st-code-bg);color:var(--st-code-ink);margin:10px 0}
+.code .ch{display:flex;justify-content:space-between;padding:6px 12px;font-size:12px;color:var(--st-text-2);border-bottom:1px solid var(--st-code-line);background:var(--st-surface-2)}
+.code pre{margin:0;padding:12px;font:13px/1.6 var(--st-mono);white-space:pre-wrap}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bg{font-size:12px;padding:3px 9px;border-radius:var(--st-r-pill);border:1px solid var(--st-line);background:var(--st-surface-2);color:var(--st-text-2)}
+.bg.ok{color:var(--st-accent-text);background:var(--st-accent-tint)} .bg.warn{color:var(--st-warn)} .bg.err{color:var(--st-danger)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pb{height:36px;padding:0 14px;border-radius:var(--st-r-sm);border:1px solid transparent;font:inherit;cursor:pointer}
+.pb.primary{background:var(--st-btn-green);color:var(--st-accent-ink)}
+.pb.blue{background:var(--st-btn-blue);color:var(--st-accent-ink)} .pb.red{background:var(--st-btn-red);color:var(--st-accent-ink)}
+.pb.off{background:var(--st-surface-2);color:var(--st-text-1);border-color:var(--st-line)}
+.pb.icon{width:36px;padding:0;background:transparent;color:var(--st-text-2);border-color:var(--st-line)}
+.sw{width:40px;height:22px;border-radius:var(--st-r-pill);border:0;background:var(--st-line);position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--st-surface)}
+.sw[aria-checked="true"]{background:var(--st-btn-green)} .sw[aria-checked="true"]::after{transform:translateX(18px);background:var(--st-accent-ink)}
+.chip{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:var(--st-r-pill);background:var(--st-accent-tint);color:var(--st-accent-text);font-size:12px;border:1px solid var(--st-line-soft)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.field label{font-size:13px;color:var(--st-text-2)}
+.field input{height:38px;padding:0 12px;border-radius:var(--st-r-sm);border:1px solid var(--st-line);background:var(--st-surface);color:var(--st-text-1);font:inherit}
+.field input:focus{outline:2px solid var(--st-link);outline-offset:1px;border-color:var(--st-link)}
+/* --- этап 4: связи образец <-> редактор --- */
+.pick{cursor:pointer}
+.role{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--st-text-2);margin:0 0 4px}
+.pick:hover{outline:1px dashed rgba(255,214,64,.9);outline-offset:2px}
+.pick.sel{outline:2px solid #ffd640;outline-offset:2px}
+.tok.hilite{outline:1px solid #ffd640;outline-offset:-1px;border-radius:6px}
+.grp.clickable{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+.grp.clickable:hover{color:var(--ui-text-1)}
+.grp .caret{font-size:9px;color:var(--ui-text-2)}
+.chk tbody tr{cursor:pointer}
+.chk tbody tr:hover td{background:var(--ui-surface-2)}
+.chk tbody tr.sel td{outline:1px solid #ffd640;outline-offset:-1px}
+.chk .hint{font-size:11px;color:var(--ui-text-2)}
+.link-note{font-size:11px;color:var(--ui-text-2);margin-top:6px;line-height:1.45}
+.link-note b{color:var(--ui-text-1)}
+@media (max-width:1180px){.checks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="card">
+      <div class="curline">
+        <div>
+          <h2 id="curLabel">—</h2>
+          <p class="sub" id="curDesc"></p>
+        </div>
+        <button class="btn" id="catBtn" type="button" aria-expanded="false" aria-controls="catalog">Выбрать другую палитру ▾</button>
+      </div>
+      <div class="swatches" id="curSwatches" title="Основные цвета текущей палитры"></div>
+      <div id="catalog">
+        <div class="mini">Оригиналы не меняются: выбор палитры только загружает её в редактор.</div>
+        <div id="themeList"></div>
+        <div class="grp">Свои варианты (в браузере)</div>
+        <div id="savedList"></div>
+      </div>
+      <div class="row">
+        <input type="text" id="saveName" placeholder="имя своего варианта">
+        <button class="btn primary" id="saveBtn" type="button">Сохранить как своё</button>
+      </div>
+      <div class="row compact exports">
+        <button class="btn sm" id="resetBtn" type="button" title="Сбросить к исходной палитре">Сбросить</button>
+        <button class="btn sm icon" id="exportBtn" type="button" title="Скопировать JSON палитры в буфер обмена" aria-label="Скопировать JSON">⧉</button>
+        <button class="btn sm" id="fileBtn" type="button" title="Скачать JSON текущей палитры в файл">Экспорт в JSON</button>
+        <button class="btn sm" id="cssBtn" type="button" title="Собрать custom-theme.css: только выбранный режим приложения, штатные файлы не меняются" aria-expanded="false" aria-controls="cssPanel">Экспорт в CSS</button>
+      </div>
+      <div class="csspanel" id="cssPanel" hidden>
+        <div class="mini">Тема действует только в одном режиме приложения: второй остаётся штатным, переключатель темы сохраняет смысл. Строка подключения — одна, в index.html после встроенных стилей; отключение темы = удалить или закомментировать эту строку.</div>
+        <div class="row compact">
+          <label class="mini" for="cssMode">Режим приложения для этой темы</label>
+          <select id="cssMode"><option value="dark">тёмный (data-theme="dark")</option><option value="light">светлый (data-theme="light")</option></select>
+          <span class="mini" id="cssGuess"></span>
+        </div>
+        <div class="mini" id="cssCount"></div>
+        <div class="mini csshead">Объединения — один цвет правит несколькими местами:</div>
+        <ul class="csslist" id="cssMerge"></ul>
+        <div class="mini csshead">Не применяются (в приложении нет адресата):</div>
+        <ul class="csslist" id="cssSkip"></ul>
+        <div class="mini" id="cssDiff"></div>
+        <div class="row compact">
+          <button class="btn sm primary" id="cssDl" type="button">Скачать custom-theme.css</button>
+          <button class="btn sm" id="cssCopy" type="button">Скопировать CSS</button>
+        </div>
+        <div class="mini">Файл в G:\Strawberry\web\ редактор не перезаписывает: скачивается копия, замену делает человек. Если custom-theme.css уже подключён — сравните его с новой копией перед заменой.</div>
+      </div>
+      <div class="mini" id="status">—</div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-top:0" title="Стандартный выбор цвета Windows + полоски тона, насыщенности и яркости. Любая правка мгновенно пересчитывает обе таблицы.">
+        <h2 style="margin:0 0 6px">Цвета палитры</h2>
+      </div>
+      <div class="row compact"><input type="text" id="tokSearch" placeholder="поиск цвета" aria-label="поиск цвета"></div>
+      <div class="row compact">
+        <button class="btn sm" id="dimAll" type="button" title="Приглушить все цвета палитры на 5% по яркости">− 5% яркости</button>
+        <button class="btn sm" id="brightAll" type="button" title="Осветлить все цвета палитры на 5% по яркости">+ 5% яркости</button>
+        <button class="btn sm" id="expandAll" type="button" title="Развернуть все группы цветов">Развернуть группы</button>
+      </div>
+      <div id="editors"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="head">
+      <span class="brand">Strawberry</span>
+      <span class="meta" id="themeName">—</span>
+      <span class="pill">образец с одинаковой разметкой</span>
+    </div>
+    <div class="stack">
+      <div class="msg user"><div class="bubble">Покажи длинный ответ: заголовки, код, таблица, ссылки, вложения и статусы.</div>
+        <div class="meta-line">Вы · 3 декабря 2026, 23:40</div></div>
+      <div class="msg asst"><div class="role">Ответ ассистента</div><div class="bubble">
+        <h2>H2 — заголовок ответа</h2>
+        <p>Основной текст ответа идёт обычным абзацем и набирается несколькими строками, чтобы
+        было видно межстрочный интервал и длину строки на реальной ширине окна. Здесь
+        <a href="#">обычная ссылка</a>, здесь <code class="inline">inline-код</code>, дальше
+        <mark>подсветка найденного слова</mark> и <mark class="hot">текущее совпадение</mark>.
+        Абзац продолжает мысль и плавно переходит к следующему разделу ответа, а не обрывается
+        на одной строке. Именно этот блок читает пользователь чаще всего, поэтому его цвета
+        важнее всего.</p>
+        <h3>H3 — раздел ответа</h3>
+        <ul><li>пункт с <b>выделением</b>;</li><li>пункт со <a href="#">ссылкой на вложение</a>.</li></ul>
+        <h4>H4 — короткий подпункт</h4>
+        <p>Разница H2 → H3 → H4 строится размером и оттенком, а не яркостью.</p>
+        <blockquote>Цитата — вторичный уровень текста.</blockquote>
+        <table><thead><tr><th>Элемент</th><th>Где смотреть</th></tr></thead><tbody>
+        <tr><td>таблица</td><td>границы и шапка</td></tr><tr><td>подложки</td><td>карточка и поднятая поверхность</td></tr></tbody></table>
+        <div class="code"><div class="ch"><span>python</span><span>копировать</span></div>
+<pre>def plan(chats):
+    # комментарий в коде
+    return sum(len(c["messages"]) for c in chats)</pre></div>
+        <div class="badges"><span class="bg ok">готово</span><span class="bg">в очереди</span><span class="bg warn">внимание</span><span class="bg err">ошибка</span></div>
+        <div class="btns">
+          <button class="pb primary" type="button">Основная</button>
+          <button class="pb blue" type="button">Синяя</button>
+          <button class="pb red" type="button">Красная</button>
+          <button class="pb icon" type="button">✕</button>
+          <button class="sw" type="button" aria-checked="true"></button>
+          <span class="chip">📎 вложение.png</span>
+        </div>
+        <div class="field"><label for="f">Поле ввода</label><input id="f" placeholder="Вопрос модели…"></div>
+      </div>
+      <div class="meta-line">Strawberry · 3 декабря 2026, 23:40 · 312 токенов</div></div>
+    </div>
+
+    <div class="sum" id="summary"></div>
+    <div class="link-note" id="linkNote">Щёлкните по элементу образца, по строке таблицы или по названию цвета слева — связи подсветятся сами.</div>
+
+    <div class="checks">
+      <div class="chk">
+        <h3>WCAG — формальный минимум читаемости</h3>
+        <p class="note">Правила 1.4.3 / 1.4.11: контраст не ниже порога. Пройденный порог не означает «комфортно».</p>
+        <div class="wrap"><table><thead><tr><th>Элемент</th><th>Пара</th><th>Контраст</th><th>Порог</th><th></th></tr></thead>
+        <tbody id="wcagBody"></tbody></table></div>
+        <div class="mini" id="wcagStatus"></div>
+      </div>
+      <div class="chk">
+        <h3>Комфорт после IOL — экспериментальные эвристики</h3>
+        <p class="note">Не медицинская норма и не диагноз: пороги подобраны вручную в этой лаборатории для сравнения вариантов между собой. Проход здесь не заменяет осмотр врача.</p>
+        <div class="wrap"><table><thead><tr><th>Показатель</th><th>Значение</th><th>Порог</th><th>Смысл</th></tr></thead>
+        <tbody id="iolBody"></tbody></table></div>
+        <div class="mini" id="iolStatus"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="lab_core.js"></script>
+<script src="lab_links.js"></script>
+<script src="palettes.js"></script>
+<script>
+const C = window.LAB_CORE;
+const L = window.LAB_LINKS;
+const LS_VARIANTS = "strata.lab.variants";
+const LS_CURRENT = "strata.lab.current";
+const $ = (s) => document.querySelector(s);
+const cssVar = (k) => "--st-" + k;
+
+let base = null;        // оригинал выбранной палитры (никогда не меняется)
+let saved = null;       // последняя сохранённая точка отсчёта (оригинал или свой вариант)
+let pal = null;         // рабочая копия, которую правит пользователь
+let source = { id: "", label: "" };
+
+const variants = () => { try { return JSON.parse(localStorage.getItem(LS_VARIANTS) || "{}"); } catch (e) { return {}; } };
+const writeVariants = (v) => { try { localStorage.setItem(LS_VARIANTS, JSON.stringify(v)); } catch (e) {} };
+// правками считаем расхождение с последней сохранённой версией, а не только с исходной палитрой
+const changedKeys = () => Object.keys(pal).filter((k) => saved[k] !== pal[k]);
+
+function apply() {
+  const st = document.documentElement.style;
+  for (const [k, v] of Object.entries(pal)) st.setProperty(cssVar(k), v);
+  $("#themeName").textContent = source.label + (changedKeys().length ? ` · изменено токенов: ${changedKeys().length}` : " · без правок");
+}
+
+function renderEditors() {
+  const ch = new Set(changedKeys());
+  const q = ($("#tokSearch").value || "").trim().toLowerCase();
+  $("#editors").innerHTML = C.TOKEN_GROUPS.map(([group, list], gi) => {
+    const rows = list.filter(([k]) => pal[k] && (!q || (C.TOKEN_LABEL[k] + " " + k).toLowerCase().includes(q)));
+    if (!rows.length) return "";
+    const fold = collapsed.has(group) && !q;
+    return `<div class="grp clickable" data-g="${gi}" title="Свернуть или развернуть группу"><span class="caret">${fold ? "▸" : "▾"}</span>${group}</div>` +
+      rows.filter(() => !fold).map(([k, label]) => {
+      const hsl = C.hexToHsl(pal[k]);
+      return `<div class="tok${ch.has(k) ? " changed" : ""}" data-k="${k}" title="Щёлкните по названию, чтобы подсветить этот цвет на образце">
+        <div><div class="name">${label}</div><div class="hex">${k} · ${pal[k]}</div></div>
+        <div class="ctl" style="grid-column:2">
+          <input type="color" value="${pal[k]}" title="Выбор цвета Windows" aria-label="${label}">
+          <button class="rb" title="Вернуть исходное значение этого цвета" ${ch.has(k) ? "" : "disabled"}>↺</button>
+        </div>
+        <div class="ctl">
+          <span class="sl">тон</span><input type="range" class="h" min="0" max="359" step="1" value="${hsl.h.toFixed(1)}">
+          <span class="sl">нас</span><input type="range" class="s" min="0" max="100" step="1" value="${(hsl.s * 100).toFixed(1)}">
+          <span class="sl">яр</span><input type="range" class="l" min="0" max="100" step="1" value="${(hsl.l * 100).toFixed(1)}">
+        </div>
+        <div class="fine" title="Точная настройка с шагом 0,1 — для цветов выбранного элемента образца">
+          <span class="sl">тон</span><input type="number" class="nh" min="0" max="359" step="0.1" value="${hsl.h.toFixed(1)}" aria-label="тон, точное значение">
+          <span class="sl">нас</span><input type="number" class="ns" min="0" max="100" step="0.1" value="${(hsl.s * 100).toFixed(1)}" aria-label="насыщенность, точное значение">
+          <span class="sl">яр</span><input type="number" class="nl" min="0" max="100" step="0.1" value="${(hsl.l * 100).toFixed(1)}" aria-label="яркость, точное значение">
+        </div></div>`;
+    }).join("");
+  }).join("") || `<div class="mini">Ничего не найдено по «${q}».</div>`;
+
+  document.querySelectorAll("#editors .grp").forEach((g) => {
+    g.onclick = () => { const name = C.TOKEN_GROUPS[+g.dataset.g][0];
+      collapsed.has(name) ? collapsed.delete(name) : collapsed.add(name); renderEditors(); paint(); };
+  });
+  document.querySelectorAll(".tok").forEach((row) => {
+    const k = row.dataset.k;
+    const color = row.querySelector('input[type=color]');
+    const h = row.querySelector(".h"), s = row.querySelector(".s"), l = row.querySelector(".l");
+    const nh = row.querySelector(".nh"), ns = row.querySelector(".ns"), nl = row.querySelector(".nl");
+    const fromSliders = () => set(k, C.hslToHex({ h: +h.value, s: +s.value / 100, l: +l.value / 100 }), "slider");
+    const fromNumbers = () => set(k, C.hslToHex({ h: +nh.value, s: +ns.value / 100, l: +nl.value / 100 }), "number");
+    color.oninput = () => set(k, color.value, "color");
+    h.oninput = s.oninput = l.oninput = fromSliders;
+    nh.oninput = ns.oninput = nl.oninput = fromNumbers;
+    row.querySelector(".rb").onclick = () => set(k, base[k], "reset");
+    row.querySelector(".name").onclick = () => selectTokens([k], "Ручной выбор цвета «" + (C.TOKEN_LABEL[k] || k) + "»");
+  });
+  paint();
+}
+
+function set(key, value, how) {
+  if (!/^#[0-9a-f]{6}$/i.test(value)) return;
+  pal[key] = value;
+  apply();
+  renderChecks();
+  renderCurrent();
+  // перерисовываем только этот ряд, остальные цвета и их полоски не трогаем
+  const row = document.querySelector(`.tok[data-k="${key}"]`);
+  if (row) {
+    const hsl = C.hexToHsl(value);
+    row.querySelector('input[type=color]').value = value;
+    row.querySelector(".hex").textContent = `${key} · ${value}`;
+    if (how !== "slider") { row.querySelector(".h").value = hsl.h.toFixed(1); row.querySelector(".s").value = (hsl.s * 100).toFixed(1); row.querySelector(".l").value = (hsl.l * 100).toFixed(1); }
+    if (how !== "number") { row.querySelector(".nh").value = hsl.h.toFixed(1); row.querySelector(".ns").value = (hsl.s * 100).toFixed(1); row.querySelector(".nl").value = (hsl.l * 100).toFixed(1); }
+    row.classList.toggle("changed", saved[key] !== value);
+    row.querySelector(".rb").disabled = base[key] === value;
+  }
+  $("#status").textContent = `Правка «${C.TOKEN_LABEL[key] || key}» → ${value}. Пересчитано проверок: ${C.WCAG_PAIRS.length + ""} пар WCAG и ${lastCount || 0} эвристик.`;
+}
+
+// ---- этап 4: связи «элемент образца <-> токен <-> проверка» -----------------
+// Единственный источник связей — LAB_LINKS; здесь только отрисовка выделения.
+const collapsed = new Set();
+let picked = { els: [], tokens: [] };
+
+function markPreview() {
+  document.querySelectorAll(".pick").forEach((n) => n.classList.remove("pick", "sel"));
+  for (const e of L.ELEMENTS) {
+    // если в этой палитре какого-то цвета элемента нет — элемент не кликаем: связи не имитируем
+    if (!e.tokens.every((t) => pal[t])) continue;
+    document.querySelectorAll(L.byId[e.id].sel).forEach((n) => { n.classList.add("pick"); n.dataset.el = e.id; });
+  }
+  // одна однозначная рамка: только когда выбран ровно один элемент образца
+  const one = picked.prim && picked.prim.length === 1 ? picked.prim[0] : null;
+  if (one) document.querySelectorAll(L.byId[one].sel).forEach((n) => n.classList.add("pick", "sel"));
+}
+
+// прокрутка внутреннего списка: выбранные строки по центру, без прокрутки всей страницы
+function scrollEditorsToSelection() {
+  const box = $("#editors");
+  if (!box) return;
+  const rows = [...box.querySelectorAll(".tok.hilite")];
+  if (!rows.length) return;
+  const bt = box.getBoundingClientRect();
+  const top = rows[0].getBoundingClientRect().top - bt.top + box.scrollTop;
+  const bottom = rows[rows.length - 1].getBoundingClientRect().top - bt.top + box.scrollTop;
+  const blockH = bottom - top, viewH = box.clientHeight;
+  box.scrollTop = blockH >= viewH ? Math.max(0, top) : Math.max(0, top - (viewH - blockH) / 2);
+}
+
+// reposition=true — только при смене выбора, не при каждом пересчёте
+function paint(reposition) {
+  document.querySelectorAll(".tok.hilite").forEach((n) => n.classList.remove("hilite"));
+  // точные поля H/S/L — только для цветов элемента образца, выделенного рамкой
+  const exact = !!(picked.prim && picked.prim.length === 1);
+  document.querySelectorAll(".tok.exact").forEach((n) => n.classList.remove("exact"));
+  for (const k of picked.tokens) {
+    const row = document.querySelector(`.tok[data-k="${k}"]`);
+    if (row) { row.classList.add("hilite"); if (exact) row.classList.add("exact"); }
+  }
+  markPreview();
+  document.querySelectorAll(".chk tbody tr.sel").forEach((n) => n.classList.remove("sel"));
+  for (const key of picked.checks || []) {
+    const tr = document.querySelector(`tr[data-ck="${key}"]`);
+    if (tr) tr.classList.add("sel");
+  }
+  if (reposition) requestAnimationFrame(scrollEditorsToSelection);
+}
+
+// раскрыть группы, где лежат нужные токены, и подсветить их строки
+function selectTokens(tokens, note, checks, prim) {
+  tokens = tokens.filter((t) => pal[t]);
+  if (!tokens.length) { $("#linkNote").textContent = note || ""; return; }
+  for (const t of tokens) {
+    const g = C.TOKEN_GROUPS.find(([, list]) => list.some(([k]) => k === t));
+    if (g) collapsed.delete(g[0]);
+  }
+  const els = [...new Set(tokens.flatMap(L.elementsForToken))];
+  picked = { tokens, els, checks: checks || [], prim: prim && prim.length === 1 ? prim : [] };
+  renderEditors();
+  paint(true);
+  const where = tokens.map((t) => {
+    const w = L.whereUsed(t);
+    return `«${C.TOKEN_LABEL[t] || t}» — ${w.length ? w.join(", ") : "на образце не показан"}`;
+  });
+  $("#linkNote").innerHTML = `<b>${note || ""}</b><br>` + where.join("<br>");
+}
+
+function selectElement(id) {
+  const e = L.byId[id];
+  if (!e) return;
+  // повторный щелчок по тому же элементу снимает выделение (и точные поля скрываются)
+  if (picked.prim && picked.prim.length === 1 && picked.prim[0] === id) { clearSelection(); return; }
+  selectTokens(L.tokensOfElement(id), `Элемент образца: «${e.label}» — связанные цвета:`, L.checksForTokens(L.tokensOfElement(id)), [id]);
+}
+
+function clearSelection() {
+  picked = { tokens: [], els: [], checks: [], prim: [] };
+  paint();
+  $("#linkNote").textContent = "Выделение снято: точные поля H/S/L скрыты, образец без рамок.";
+}
+
+function bindPreview() {
+  const box = document.querySelector(".app");
+  box.addEventListener("click", (ev) => {
+    const n = ev.target.closest("[data-el]");
+    if (!n) return;
+    ev.preventDefault();
+    selectElement(n.dataset.el);
+  });
+  // элементы, которых в образце нет, не делаем кликабельными: связи им нечего показать
+}
+
+let lastCount = 0;
+// строки таблиц пересоздаются только при смене состава проверок (смена палитры);
+// при правке цвета обновляются ячейки на месте — прокрутка и выделение строки сохраняются
+function buildChecks(r) {
+  const mk = (x, cells) => {
+    const tr = document.createElement("tr");
+    tr.dataset.ck = x.kind === "wcag" ? `w:${x.fg}/${x.bg}` : `i:${x.name}`;
+    tr.title = "Щёлкните, чтобы подсветить эти цвета в редакторе и на образце";
+    tr.innerHTML = cells.map(([html, cls]) => `<td${cls ? ` class="${cls}"` : ""}>${html}</td>`).join("");
+    tr.onclick = () => selectTokens((L.checkByKey[tr.dataset.ck] || {}).tokens || [],
+      `Проверка: «${x.name}» — участвуют цвета (${x.kind === "wcag" ? "WCAG" : "эвристика IOL"}):`,
+      [tr.dataset.ck]);
+    return tr;
+  };
+  const wcag = r.wcag.map((x) => [x, [
+    [x.name, ""],
+    [`${C.TOKEN_LABEL[x.fg] || x.fg}<br><span class="hint">на ${C.TOKEN_LABEL[x.bg] || x.bg}</span>`, ""],
+    [`${x.ratio.toFixed(2)}:1`, "num"], [`≥ ${x.min}`, "num"], [x.ok ? "норма" : "НЕ ПРОЙДЕНО", x.ok ? "ok" : "bad"],
+  ]]);
+  const iol = r.iol.map((x) => [x, [
+    [`${x.name}<br><span class="hint">цвета: ${(x.tokens || []).map((t) => C.TOKEN_LABEL[t] || t).join(" · ") || "—"}</span>`, ""],
+    [x.value.toFixed(2), "num"], [`≤ ${x.limit}`, "num"],
+    [x.over ? "выше порога: " + x.note : "в пороге", x.over ? "warned" : "ok"],
+  ]]);
+  const fill = (body, list) => {
+    body.innerHTML = "";
+    for (const [x, cells] of list) body.appendChild(mk(Object.assign(x, { kind: body.id === "wcagBody" ? "wcag" : "iol" }), cells));
+  };
+  fill($("#wcagBody"), wcag);
+  fill($("#iolBody"), iol);
+}
+
+function updateChecks(r) {
+  const upd = (body, list, cols) => {
+    for (const x of list) {
+      const key = body.id === "wcagBody" ? `w:${x.fg}/${x.bg}` : `i:${x.name}`;
+      const tr = body.querySelector(`tr[data-ck="${key}"]`);
+      if (!tr) continue;
+      const td = tr.children;
+      if (cols === 5) {
+        td[2].textContent = `${x.ratio.toFixed(2)}:1`;
+        td[4].textContent = x.ok ? "норма" : "НЕ ПРОЙДЕНО";
+        td[4].className = x.ok ? "ok" : "bad";
+      } else {
+        td[1].textContent = x.value.toFixed(2);
+        td[3].textContent = x.over ? "выше порога: " + x.note : "в пороге";
+        td[3].className = x.over ? "warned" : "ok";
+      }
+    }
+  };
+  upd($("#wcagBody"), r.wcag, 5);
+  upd($("#iolBody"), r.iol, 4);
+}
+
+function renderChecks(rebuild) {
+  const r = C.evaluate(pal);
+  const scroll = [...document.querySelectorAll(".chk .wrap")].map((w) => [w.scrollTop, w.scrollLeft]);
+  if (rebuild || $("#wcagBody").children.length !== r.wcag.length || $("#iolBody").children.length !== r.iol.length) {
+    buildChecks(r);
+  } else {
+    updateChecks(r);   // значения и вердикты обновляются на месте, строка не пересоздаётся
+  }
+  scroll.forEach(([t, l], i) => { const w = document.querySelectorAll(".chk .wrap")[i]; w.scrollTop = t; w.scrollLeft = l; });
+  lastCount = r.iol.length;
+
+  const f = r.wcagFails;
+  $("#wcagStatus").innerHTML = f.length
+    ? `<span class="bad">Провалено ${f.length}: ${f.map((x) => x.name).join("; ")}</span>`
+    : `<span class="ok">Все ${r.wcag.length} пар проходят WCAG AA (для текста ≥ 4.5:1, для границ ≥ 1.2–1.3:1).</span>`;
+  const g = r.iolFlags;
+  $("#iolStatus").innerHTML = g.length
+    ? `<span class="warned">Выше порогов ${g.length}: ${g.map((x) => x.name).join("; ")}</span>`
+    : `<span class="ok">Ни одна эвристика не превышена (помните: это не медицинская оценка).</span>`;
+
+  const s = r.summary;
+  $("#summary").innerHTML = [
+    `текст/фон ${s.textOnBg.toFixed(1)}:1`, `текст/карточка ${s.textOnSurface.toFixed(1)}:1`,
+    `вторичный ${s.text2OnSurface.toFixed(1)}:1`, `H2 ${s.h2 ? s.h2.toFixed(1) : "—"}:1`,
+    `ссылки ${s.link.toFixed(1)}:1`, `код ${s.code.toFixed(1)}:1`, `L(текст)=${s.textLum.toFixed(2)}`,
+    `WCAG провалов: ${f.length}`, `эвристик выше порога: ${g.length}`,
+  ].map((t) => `<span>${t}</span>`).join("");
+  paint();
+}
+
+// ---- карточка текущей палитры и каталог по запросу -------------------------
+const SWATCH = ["bg", "surface", "surface-2", "text-1", "text-2", "h2", "link", "line",
+  "accent", "warn", "danger", "code-bg", "code-ink", "mark"];
+
+function renderCurrent() {
+  $("#curLabel").textContent = source.label;
+  const src = source.variant ? variants()[source.id] : window.LAB_PALETTES.find((p) => p.id === source.id);
+  $("#curDesc").textContent = (src && src.desc) || (source.variant ? "свой вариант из браузера" : "");
+  $("#curSwatches").innerHTML = SWATCH.filter((k) => pal[k])
+    .map((k) => `<i style="background:${pal[k]}" title="${C.TOKEN_LABEL[k] || k} · ${pal[k]}"></i>`).join("");
+}
+
+function closeCatalog() {
+  $("#catalog").classList.remove("open");
+  $("#catBtn").setAttribute("aria-expanded", "false");
+  $("#catBtn").textContent = "Выбрать другую палитру ▾";
+}
+
+// предупреждаем только о несохранённых правках рабочей копии; свой сохранённый вариант — не правка
+function confirmSwitch() {
+  if (!changedKeys().length) return true;
+  return confirm(`В текущей палитре ${changedKeys().length} несохранённых правок. ` +
+    "Переключить палитру и потерять их? (Отмена — остаться; сначала можно нажать «Сохранить как своё».)");
+}
+
+function loadPalette(id, isVariant) {
+  let src;
+  if (isVariant) { const v = variants()[id]; src = { id, label: v.label, tokens: v.tokens, desc: `на основе ${v.base || "—"} · сохранён ${v.created}` }; }
+  else src = window.LAB_PALETTES.find((p) => p.id === id);
+  if (!src) return;
+  // палитры, сохранённые до 8.2, не имеют новых токенов — дозаполняем значениями по умолчанию
+  // для того режима темы, который соответствует самой палитре (этап 8.3)
+  base = C.normalizePalette(JSON.parse(JSON.stringify(src.tokens)), C.suggestMode(src.tokens));
+  saved = JSON.parse(JSON.stringify(base));
+  pal = JSON.parse(JSON.stringify(base));
+  source = { id, label: isVariant ? `${src.label} (свой вариант)` : src.label, variant: !!isVariant };
+  try { localStorage.setItem(LS_CURRENT, (isVariant ? "v:" : "t:") + id); } catch (e) {}
+  apply(); renderEditors(); renderChecks(); renderThemes(); renderCurrent();
+  $("#status").textContent = `Загружено: ${source.label}. Оригинал не изменён — правки идут в рабочую копию.`;
+}
+
+function pickPalette(id, isVariant) {
+  if (!confirmSwitch()) return;
+  loadPalette(id, isVariant);
+  closeCatalog();
+}
+
+function renderThemes() {
+  const cur = (localStorage.getItem(LS_CURRENT) || "");
+  const groups = [["iol", "Варианты для чтения после IOL (этап 2)"], ["base", "Исходные пять (этап 1)"], ["as-is", "Как сейчас в приложении"]];
+  $("#themeList").innerHTML = groups.map(([g, title]) => {
+    const list = window.LAB_PALETTES.filter((p) => p.group === g);
+    if (!list.length) return "";
+    return `<div class="grp">${title}</div>` + list.map((p) =>
+      `<button class="tbtn" type="button" data-id="${p.id}" aria-pressed="${cur === "t:" + p.id}">${p.label}<small>${p.desc}</small></button>`).join("");
+  }).join("");
+  document.querySelectorAll("#themeList [data-id]").forEach((b) => { b.onclick = () => pickPalette(b.dataset.id, false); });
+
+  const vs = variants();
+  const ids = Object.keys(vs);
+  $("#savedList").innerHTML = ids.length ? ids.map((id) =>
+    `<button class="tbtn" type="button" data-v="${id}" aria-pressed="${cur === "v:" + id}">${vs[id].label}<small>на основе ${vs[id].base || "—"} · ${Object.keys(vs[id].tokens).length} токенов · ${vs[id].created}</small></button>`).join("")
+    : `<div class="mini">Своих вариантов пока нет. Оригиналы всегда доступны.</div>`;
+  document.querySelectorAll("#savedList [data-v]").forEach((b) => {
+    b.onclick = () => pickPalette(b.dataset.v, true);
+    b.oncontextmenu = (e) => { e.preventDefault(); if (confirm(`Удалить свой вариант «${vs[b.dataset.v].label}»?`)) { const v = variants(); delete v[b.dataset.v]; writeVariants(v); renderThemes(); } };
+  });
+}
+
+$("#catBtn").onclick = () => {
+  const open = $("#catalog").classList.toggle("open");
+  $("#catBtn").setAttribute("aria-expanded", String(open));
+  $("#catBtn").textContent = open ? "Свернуть каталог ▴" : "Выбрать другую палитру ▾";
+  if (open) renderThemes();
+};
+
+// «Сохранить как своё»: новая тема или обновление темы с тем же именем.
+// После сохранения рабочая копия становится сохранённой точкой отсчёта (changedKeys пустеет).
+$("#saveBtn").onclick = () => {
+  const typed = $("#saveName").value.trim();
+  const name = typed || (source.variant ? source.label.replace(/ \(свой вариант\)$/, "") : `${source.label} · правка ${new Date().toLocaleString("ru-RU")}`);
+  const v = variants();
+  let id = source.variant ? source.id : "";
+  if (typed) {
+    const same = Object.keys(v).find((k) => v[k].label === typed);
+    id = same || "v" + Date.now().toString(36);
+  } else if (!id) id = "v" + Date.now().toString(36);
+  const isNew = !v[id];
+  v[id] = { label: name, base: source.variant ? (v[id] && v[id].base) || source.id : source.id,
+    tokens: JSON.parse(JSON.stringify(pal)), created: new Date().toLocaleDateString("ru-RU") };
+  writeVariants(v);
+  $("#saveName").value = "";
+  saved = JSON.parse(JSON.stringify(pal));
+  source = { id, label: `${name} (свой вариант)`, variant: true };
+  try { localStorage.setItem(LS_CURRENT, "v:" + id); } catch (e) {}
+  apply(); renderThemes(); renderCurrent();
+  document.querySelectorAll("#savedList [data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === id)));
+  $("#status").textContent = `${isNew ? "Сохранено" : "Обновлено"}: «${name}». Правки считаются сохранёнными, оригиналы палитр не перезаписаны.`;
+};
+$("#resetBtn").onclick = () => {
+  pal = JSON.parse(JSON.stringify(base));
+  apply(); renderEditors(); renderChecks(); renderCurrent();
+  $("#status").textContent = `Все правки сброшены к исходной палитре «${source.label}».`;
+};
+$("#exportBtn").onclick = async () => {
+  const payload = JSON.stringify({ label: source.label, base: source.id, tokens: pal }, null, 2);
+  try { await navigator.clipboard.writeText(payload); $("#status").textContent = "JSON палитры скопирован в буфер обмена."; }
+  catch (e) { console.log(payload); $("#status").textContent = "Буфер обмена недоступен — JSON выведен в консоль."; }
+};
+// тот же JSON, что и в буфере, скачивается файлом (формат не меняется)
+$("#fileBtn").onclick = () => {
+  const payload = JSON.stringify({ label: source.label, base: source.id, tokens: pal }, null, 2);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+  a.download = `strawberry-palette-${String(source.id || "custom").replace(/[^a-z0-9_-]/gi, "_")}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $("#status").textContent = `Файл ${a.download} сохранён (загружен в браузер).`;
+};
+// Экспорт в CSS (этап 7): режим выбирает человек, подсказка только подсказывает.
+let cssMode = "dark";
+const cssFile = () => {
+  const name = source.variant ? source.label : `${source.label} · ${Object.keys(pal).length} токенов`;
+  return C.buildThemeCss(pal, cssMode, { name, created: new Date().toLocaleDateString("ru-RU") });
+};
+const renderCssPanel = () => {
+  const guess = C.suggestMode(pal);
+  $("#cssMode").value = cssMode;
+  $("#cssGuess").textContent = `яркость фона ${C.L(pal.bg).toFixed(2)} → подсказка: ${guess === "dark" ? "тёмный" : "светлый"} (можно изменить)`;
+  const b = cssFile();
+  $("#cssCount").textContent = `полностью поддерживается ${b.report.full} · частично ${b.report.partial} · не применяется ${b.report.none} · переменных в файле ${(b.css.match(/^ {2}--st-/gm) || []).length}`;
+  $("#cssMerge").innerHTML = C.CSS_MERGES.map((m) => `<li>${m.tokens.join(" = ")} → <code>${m.variable}</code>: значение берёт <b>${m.primary}</b> — ${m.why}</li>`).join("");
+  $("#cssSkip").innerHTML = b.report.skipped.map((t) => `<li><code>${t}</code>${C.CSS_MAP[t].note ? ": " + C.CSS_MAP[t].note : ""}</li>`).join("");
+  const diff = b.report.merges.filter((m) => m.differs.length);
+  $("#cssDiff").innerHTML = diff.length
+    ? "В этой палитре значения объединяемых токенов различаются, потеряется:" +
+      diff.map((m) => `<br>· ${m.variable}: ${m.differs.join("; ")}`).join("")
+    : "Значения объединяемых токенов совпадают — терять нечего.";
+};
+$("#cssMode").onchange = (e) => { cssMode = e.target.value; renderCssPanel(); };
+$("#cssBtn").onclick = () => {
+  const p = $("#cssPanel");
+  p.hidden = !p.hidden;
+  $("#cssBtn").setAttribute("aria-expanded", String(!p.hidden));
+  if (!p.hidden) renderCssPanel();
+};
+const cssDownload = () => {
+  const b = cssFile();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([b.css], { type: "text/css" }));
+  a.download = "custom-theme.css";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $("#status").textContent = `custom-theme.css собран для режима ${cssMode === "dark" ? "тёмного" : "светлого"} (${b.report.full}/${b.report.partial}/${b.report.none}). Кладите его в G:\\Strawberry\\web\\ и подключайте одной строкой после встроенных стилей index.html.`;
+};
+$("#cssDl").onclick = cssDownload;
+$("#cssCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(cssFile().css); $("#status").textContent = "CSS скопирован в буфер обмена."; }
+  catch (e) { $("#status").textContent = "Буфер обмена недоступен — CSS выведен в консоль."; console.log(cssFile().css); }
+};
+const shiftAll = (dL) => {
+  for (const k of Object.keys(pal)) pal[k] = C.adjust(pal[k], dL, 0, 0);
+  apply(); renderEditors(); renderChecks(); renderCurrent();
+  $("#status").textContent = `Все токены сдвинуты по яркости на ${dL > 0 ? "+" : ""}${dL}%.`;
+};
+$("#dimAll").onclick = () => shiftAll(-5);
+$("#brightAll").onclick = () => shiftAll(5);
+$("#tokSearch").oninput = () => { renderEditors(); };
+$("#expandAll").onclick = () => { collapsed.clear(); renderEditors(); };
+bindPreview();
+document.querySelector(".sw").onclick = (e) => { const b = e.currentTarget; b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true"); };
+
+const cur = localStorage.getItem(LS_CURRENT) || "t:graphite-c1";
+const [kind, id] = [cur.slice(0, 1), cur.slice(2)];
+loadPalette(id, kind === "v" && variants()[id]);
+</script>
+</body>
+</html>

@@ -1,0 +1,2850 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strawberry — редактор палитр (этап 3)</title>
+<style>
+/* Strata — слой цветовых тем (прототип; создан 2026-12-03).
+   Один блок = одна тема; переключение = сменить data-theme у <html>.
+   Значения взяты из themes.json, контраст и «яркость» проверены contrast_check.js.
+   Файл сгенерирован make_themes_css.js — правьте themes.json, а не этот файл. */
+
+/* A. Graphite — Холодный графит, нейтрально-серый текст, зелёный владельца только как заполнение */
+[data-theme="graphite"]{
+  color-scheme:dark;
+  --st-bg:#1b1e21;
+  --st-surface:#22262a;
+  --st-surface-2:#282d31;
+  --st-surface-3:#2f353a;
+  --st-line:#3a4148;
+  --st-line-soft:#2e343a;
+  --st-text-1:#d6d9dd;
+  --st-text-2:#9ea4ab;
+  --st-text-3:#f0f2f4;
+  --st-accent:#006400;
+  --st-accent-hover:#00792f;
+  --st-accent-ink:#f2f5f2;
+  --st-accent-text:#6fae6f;
+  --st-accent-tint:#24352a;
+  --st-link:#7fa8cf;
+  --st-link-hover:#a3c4e2;
+  --st-btn-green:#006400;
+  --st-btn-blue:#2f3a6b;
+  --st-btn-red:#a52a2a;
+  --st-msg-user-bg:#0f4a26;
+  --st-msg-user-ink:#e4eae4;
+  --st-msg-asst-bg:#22262a;
+  --st-msg-asst-line:#3a4148;
+  --st-info:#5aa2d8;
+  --st-warn:#c99a3f;
+  --st-danger:#cf6b6b;
+  --st-code-bg:#14171a;
+  --st-code-ink:#cfd3d8;
+  --st-code-line:#2e343a;
+  --st-mark:#6b5a1e;
+  --st-mark-ink:#f2efdf;
+  --st-mark-active:#8a6f22;
+  --st-sel:#2c4258;
+  --st-h2:var(--st-text-3);
+  --st-h3:var(--st-text-3);
+  --st-h4:var(--st-text-3);
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* B. Warm Charcoal — Тёплый уголь с коричневым подтоном, мягкий контраст, оливково-зелёный акцент */
+[data-theme="warm-charcoal"]{
+  color-scheme:dark;
+  --st-bg:#1d1a17;
+  --st-surface:#24201c;
+  --st-surface-2:#2b2621;
+  --st-surface-3:#332d26;
+  --st-line:#443c33;
+  --st-line-soft:#332d27;
+  --st-text-1:#d9d1c6;
+  --st-text-2:#a2988b;
+  --st-text-3:#f0e9df;
+  --st-accent:#3f6b2f;
+  --st-accent-hover:#4f7f3b;
+  --st-accent-ink:#f3f2ec;
+  --st-accent-text:#9dc07f;
+  --st-accent-tint:#2f3527;
+  --st-link:#c79a5e;
+  --st-link-hover:#ddb47c;
+  --st-btn-green:#3f6b2f;
+  --st-btn-blue:#5a4a6b;
+  --st-btn-red:#a84a35;
+  --st-msg-user-bg:#4a3a28;
+  --st-msg-user-ink:#eee5d8;
+  --st-msg-asst-bg:#24201c;
+  --st-msg-asst-line:#443c33;
+  --st-info:#7fa9c4;
+  --st-warn:#d0a05a;
+  --st-danger:#d08069;
+  --st-code-bg:#171410;
+  --st-code-ink:#d8cfc2;
+  --st-code-line:#332d27;
+  --st-mark:#6d5a2a;
+  --st-mark-ink:#f4eeda;
+  --st-mark-active:#8c7333;
+  --st-sel:#3d3326;
+  --st-h2:var(--st-text-3);
+  --st-h3:var(--st-text-3);
+  --st-h4:var(--st-text-3);
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* C. Soft Slate — Серо-синяя палитра, спокойные поверхности, нейтральная типографика */
+[data-theme="soft-slate"]{
+  color-scheme:dark;
+  --st-bg:#1a2027;
+  --st-surface:#212934;
+  --st-surface-2:#28323e;
+  --st-surface-3:#2f3a48;
+  --st-line:#3c4a5a;
+  --st-line-soft:#2f3a46;
+  --st-text-1:#d2dae2;
+  --st-text-2:#95a2b0;
+  --st-text-3:#e9eff6;
+  --st-accent:#1f6f5c;
+  --st-accent-hover:#288a72;
+  --st-accent-ink:#eef5f2;
+  --st-accent-text:#7fbfa8;
+  --st-accent-tint:#243a37;
+  --st-link:#7aa7d9;
+  --st-link-hover:#9dc0e8;
+  --st-btn-green:#1f6f5c;
+  --st-btn-blue:#33507f;
+  --st-btn-red:#a8433f;
+  --st-msg-user-bg:#1f4a52;
+  --st-msg-user-ink:#e2ecee;
+  --st-msg-asst-bg:#212934;
+  --st-msg-asst-line:#3c4a5a;
+  --st-info:#63a4d8;
+  --st-warn:#c9a04a;
+  --st-danger:#cd6f6a;
+  --st-code-bg:#141a21;
+  --st-code-ink:#cdd5de;
+  --st-code-line:#2f3a46;
+  --st-mark:#5e5a2e;
+  --st-mark-ink:#f0efdd;
+  --st-mark-active:#7a7436;
+  --st-sel:#2e4258;
+  --st-h2:var(--st-text-3);
+  --st-h3:var(--st-text-3);
+  --st-h4:var(--st-text-3);
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* D. Deep Muted — Очень приглушённая тема, пониженная яркость текста, почти нет цветных участков */
+[data-theme="deep-muted"]{
+  color-scheme:dark;
+  --st-bg:#121415;
+  --st-surface:#171a1b;
+  --st-surface-2:#1d2021;
+  --st-surface-3:#232627;
+  --st-line:#2c3133;
+  --st-line-soft:#212425;
+  --st-text-1:#b8bcbe;
+  --st-text-2:#7e848a;
+  --st-text-3:#d4d7d8;
+  --st-accent:#2e5c3a;
+  --st-accent-hover:#3a6f47;
+  --st-accent-ink:#e6eae6;
+  --st-accent-text:#87a891;
+  --st-accent-tint:#1e2a21;
+  --st-link:#708ea6;
+  --st-link-hover:#8fabc2;
+  --st-btn-green:#2e5c3a;
+  --st-btn-blue:#39405c;
+  --st-btn-red:#8c3f3a;
+  --st-msg-user-bg:#23331f;
+  --st-msg-user-ink:#d8ded6;
+  --st-msg-asst-bg:#171a1b;
+  --st-msg-asst-line:#2c3133;
+  --st-info:#5f89a8;
+  --st-warn:#a8894a;
+  --st-danger:#b46a63;
+  --st-code-bg:#0f1112;
+  --st-code-ink:#b4b9bb;
+  --st-code-line:#212425;
+  --st-mark:#4f4626;
+  --st-mark-ink:#e4e2d4;
+  --st-mark-active:#65592d;
+  --st-sel:#26323d;
+  --st-h2:var(--st-text-3);
+  --st-h3:var(--st-text-3);
+  --st-h4:var(--st-text-3);
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* E. Paper (светлая, бонус) — Не белая бумажная тема: слепящий белый убран, зелёный владельца читается 5.9:1 */
+[data-theme="paper"]{
+  color-scheme:light;
+  --st-bg:#f2f0ec;
+  --st-surface:#faf9f6;
+  --st-surface-2:#ebe9e3;
+  --st-surface-3:#e2dfd8;
+  --st-line:#d3cec5;
+  --st-line-soft:#e0dcd4;
+  --st-text-1:#35332f;
+  --st-text-2:#6d685f;
+  --st-text-3:#2b2a27;
+  --st-accent:#006400;
+  --st-accent-hover:#00481f;
+  --st-accent-ink:#f7f8f6;
+  --st-accent-text:#0a5d2a;
+  --st-accent-tint:#e2ece2;
+  --st-link:#0a5d8f;
+  --st-link-hover:#074a73;
+  --st-btn-green:#006400;
+  --st-btn-blue:#2f3a6b;
+  --st-btn-red:#9c2b22;
+  --st-msg-user-bg:#006400;
+  --st-msg-user-ink:#f4f6f3;
+  --st-msg-asst-bg:#faf9f6;
+  --st-msg-asst-line:#d3cec5;
+  --st-info:#1668a8;
+  --st-warn:#8a6410;
+  --st-danger:#9c2b22;
+  --st-code-bg:#22262a;
+  --st-code-ink:#d6d9dd;
+  --st-code-line:#d3cec5;
+  --st-mark:#f2e08a;
+  --st-mark-ink:#2c2b28;
+  --st-mark-active:#e3c65a;
+  --st-sel:#cfe0ee;
+  --st-h2:var(--st-text-3);
+  --st-h3:var(--st-text-3);
+  --st-h4:var(--st-text-3);
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* A1 · Graphite + дымчато-голубые заголовки  (основа: graphite) — приглушённый серый текст, заголовки холодные голубовато-серые */
+[data-theme="graphite-c1"]{
+  color-scheme:dark;
+  --st-bg:#1b1e21;
+  --st-surface:#22262a;
+  --st-surface-2:#282d31;
+  --st-surface-3:#2f353a;
+  --st-line:#3a4148;
+  --st-line-soft:#2e343a;
+  --st-text-1:#a9aeb3;
+  --st-text-2:#909699;
+  --st-text-3:#b9bec3;
+  --st-h2:#9fb6c6;
+  --st-h3:#96aab8;
+  --st-h4:#8fa1ac;
+  --st-accent:#006400;
+  --st-accent-hover:#00792f;
+  --st-accent-ink:#dfe4df;
+  --st-accent-text:#84b084;
+  --st-accent-tint:#24352a;
+  --st-link:#8aa6bd;
+  --st-link-hover:#a1b8cb;
+  --st-btn-green:#006400;
+  --st-btn-blue:#39415f;
+  --st-btn-red:#96443f;
+  --st-msg-user-bg:#0f4a26;
+  --st-msg-user-ink:#d5dcd5;
+  --st-msg-asst-bg:#22262a;
+  --st-msg-asst-line:#3a4148;
+  --st-info:#6d95b8;
+  --st-warn:#b59b62;
+  --st-danger:#c88680;
+  --st-code-bg:#14171a;
+  --st-code-ink:#a9aeb3;
+  --st-code-line:#2e343a;
+  --st-mark:#5d5020;
+  --st-mark-ink:#e6e3d5;
+  --st-mark-active:#6f5c21;
+  --st-sel:#2c4258;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* A2 · Graphite + серо-зелёные заголовки  (основа: graphite) — тот же текст, заголовки уходят в зелёно-серый undertone */
+[data-theme="graphite-c2"]{
+  color-scheme:dark;
+  --st-bg:#1b1e21;
+  --st-surface:#22262a;
+  --st-surface-2:#282d31;
+  --st-surface-3:#2f353a;
+  --st-line:#3a4148;
+  --st-line-soft:#2e343a;
+  --st-text-1:#a9aeb3;
+  --st-text-2:#909699;
+  --st-text-3:#b9bec3;
+  --st-h2:#9fbba9;
+  --st-h3:#96ae9d;
+  --st-h4:#8fa393;
+  --st-accent:#006400;
+  --st-accent-hover:#00792f;
+  --st-accent-ink:#dfe4df;
+  --st-accent-text:#84b084;
+  --st-accent-tint:#24352a;
+  --st-link:#8aa6bd;
+  --st-link-hover:#a1b8cb;
+  --st-btn-green:#006400;
+  --st-btn-blue:#39415f;
+  --st-btn-red:#96443f;
+  --st-msg-user-bg:#0f4a26;
+  --st-msg-user-ink:#d5dcd5;
+  --st-msg-asst-bg:#22262a;
+  --st-msg-asst-line:#3a4148;
+  --st-info:#6d95b8;
+  --st-warn:#b59b62;
+  --st-danger:#c88680;
+  --st-code-bg:#14171a;
+  --st-code-ink:#a9aeb3;
+  --st-code-line:#2e343a;
+  --st-mark:#5d5020;
+  --st-mark-ink:#e6e3d5;
+  --st-mark-active:#6f5c21;
+  --st-sel:#2c4258;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* A3 · Graphite + серо-бежевые заголовки  (основа: graphite) — заголовки тёплые серо-бежевые: мягче всего режет переход от холодного текста */
+[data-theme="graphite-c3"]{
+  color-scheme:dark;
+  --st-bg:#1b1e21;
+  --st-surface:#22262a;
+  --st-surface-2:#282d31;
+  --st-surface-3:#2f353a;
+  --st-line:#3a4148;
+  --st-line-soft:#2e343a;
+  --st-text-1:#a9aeb3;
+  --st-text-2:#909699;
+  --st-text-3:#b9bec3;
+  --st-h2:#bcb2a2;
+  --st-h3:#b0a798;
+  --st-h4:#a69e90;
+  --st-accent:#006400;
+  --st-accent-hover:#00792f;
+  --st-accent-ink:#dfe4df;
+  --st-accent-text:#84b084;
+  --st-accent-tint:#24352a;
+  --st-link:#9c9584;
+  --st-link-hover:#b0a894;
+  --st-btn-green:#006400;
+  --st-btn-blue:#39415f;
+  --st-btn-red:#96443f;
+  --st-msg-user-bg:#0f4a26;
+  --st-msg-user-ink:#d5dcd5;
+  --st-msg-asst-bg:#22262a;
+  --st-msg-asst-line:#3a4148;
+  --st-info:#6d95b8;
+  --st-warn:#b59b62;
+  --st-danger:#c88680;
+  --st-code-bg:#14171a;
+  --st-code-ink:#a9aeb3;
+  --st-code-line:#2e343a;
+  --st-mark:#5d5020;
+  --st-mark-ink:#e6e3d5;
+  --st-mark-active:#6f5c21;
+  --st-sel:#2c4258;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* B1 · Warm Charcoal + дымчато-голубые  (основа: warm-charcoal) — тёплый уголь, текст темнее, заголовки нейтрально-сероватые */
+[data-theme="warm-charcoal-c1"]{
+  color-scheme:dark;
+  --st-bg:#1d1a17;
+  --st-surface:#24201c;
+  --st-surface-2:#2b2621;
+  --st-surface-3:#332d26;
+  --st-line:#443c33;
+  --st-line-soft:#332d27;
+  --st-text-1:#b0a99f;
+  --st-text-2:#988f82;
+  --st-text-3:#beb7ad;
+  --st-h2:#a9b4bd;
+  --st-h3:#a0aab2;
+  --st-h4:#98a1a8;
+  --st-accent:#3f6b2f;
+  --st-accent-hover:#4f7f3b;
+  --st-accent-ink:#e4e2da;
+  --st-accent-text:#a3bd94;
+  --st-accent-tint:#2f3527;
+  --st-link:#ab9372;
+  --st-link-hover:#c0a987;
+  --st-btn-green:#3f6b2f;
+  --st-btn-blue:#574a5f;
+  --st-btn-red:#96503f;
+  --st-msg-user-bg:#4a3a28;
+  --st-msg-user-ink:#ddd4c8;
+  --st-msg-asst-bg:#24201c;
+  --st-msg-asst-line:#443c33;
+  --st-info:#7f9fb5;
+  --st-warn:#c2a06a;
+  --st-danger:#c58875;
+  --st-code-bg:#171410;
+  --st-code-ink:#b6afa5;
+  --st-code-line:#332d27;
+  --st-mark:#5f4f28;
+  --st-mark-ink:#e8e2d2;
+  --st-mark-active:#715d2c;
+  --st-sel:#3d3326;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* B2 · Warm Charcoal + серо-зелёные  (основа: warm-charcoal) — оливковые заголовки на тёплом угле, самый низкий цветовой контраст */
+[data-theme="warm-charcoal-c2"]{
+  color-scheme:dark;
+  --st-bg:#1d1a17;
+  --st-surface:#24201c;
+  --st-surface-2:#2b2621;
+  --st-surface-3:#332d26;
+  --st-line:#443c33;
+  --st-line-soft:#332d27;
+  --st-text-1:#b0a99f;
+  --st-text-2:#988f82;
+  --st-text-3:#beb7ad;
+  --st-h2:#a8bda4;
+  --st-h3:#9fb29c;
+  --st-h4:#97a894;
+  --st-accent:#3f6b2f;
+  --st-accent-hover:#4f7f3b;
+  --st-accent-ink:#e4e2da;
+  --st-accent-text:#a3bd94;
+  --st-accent-tint:#2f3527;
+  --st-link:#ab9372;
+  --st-link-hover:#c0a987;
+  --st-btn-green:#3f6b2f;
+  --st-btn-blue:#574a5f;
+  --st-btn-red:#96503f;
+  --st-msg-user-bg:#4a3a28;
+  --st-msg-user-ink:#ddd4c8;
+  --st-msg-asst-bg:#24201c;
+  --st-msg-asst-line:#443c33;
+  --st-info:#7f9fb5;
+  --st-warn:#c2a06a;
+  --st-danger:#c58875;
+  --st-code-bg:#171410;
+  --st-code-ink:#b6afa5;
+  --st-code-line:#332d27;
+  --st-mark:#5f4f28;
+  --st-mark-ink:#e8e2d2;
+  --st-mark-active:#715d2c;
+  --st-sel:#3d3326;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* B3 · Warm Charcoal + серо-бежевые  (основа: warm-charcoal) — тон в тон тексту: заголовки различаются только размером и теплотой */
+[data-theme="warm-charcoal-c3"]{
+  color-scheme:dark;
+  --st-bg:#1d1a17;
+  --st-surface:#24201c;
+  --st-surface-2:#2b2621;
+  --st-surface-3:#332d26;
+  --st-line:#443c33;
+  --st-line-soft:#332d27;
+  --st-text-1:#b0a99f;
+  --st-text-2:#988f82;
+  --st-text-3:#beb7ad;
+  --st-h2:#c6b9a3;
+  --st-h3:#b9ada0;
+  --st-h4:#afa494;
+  --st-accent:#3f6b2f;
+  --st-accent-hover:#4f7f3b;
+  --st-accent-ink:#e4e2da;
+  --st-accent-text:#a3bd94;
+  --st-accent-tint:#2f3527;
+  --st-link:#ab9372;
+  --st-link-hover:#c0a987;
+  --st-btn-green:#3f6b2f;
+  --st-btn-blue:#574a5f;
+  --st-btn-red:#96503f;
+  --st-msg-user-bg:#4a3a28;
+  --st-msg-user-ink:#ddd4c8;
+  --st-msg-asst-bg:#24201c;
+  --st-msg-asst-line:#443c33;
+  --st-info:#7f9fb5;
+  --st-warn:#c2a06a;
+  --st-danger:#c58875;
+  --st-code-bg:#171410;
+  --st-code-ink:#b6afa5;
+  --st-code-line:#332d27;
+  --st-mark:#5f4f28;
+  --st-mark-ink:#e8e2d2;
+  --st-mark-active:#715d2c;
+  --st-sel:#3d3326;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* C1 · Soft Slate + дымчато-голубые  (основа: soft-slate) — серо-синяя база, приглушённый текст, холодные заголовки */
+[data-theme="soft-slate-c1"]{
+  color-scheme:dark;
+  --st-bg:#1a2027;
+  --st-surface:#212934;
+  --st-surface-2:#28323e;
+  --st-surface-3:#2f3a48;
+  --st-line:#3c4a5a;
+  --st-line-soft:#2f3a46;
+  --st-text-1:#a2adb7;
+  --st-text-2:#919ca7;
+  --st-text-3:#b5bfc8;
+  --st-h2:#9ab6cd;
+  --st-h3:#93aabd;
+  --st-h4:#8ca0af;
+  --st-accent:#1f6f5c;
+  --st-accent-hover:#288a72;
+  --st-accent-ink:#dde6e3;
+  --st-accent-text:#8fb9a2;
+  --st-accent-tint:#243a37;
+  --st-link:#7fa3c4;
+  --st-link-hover:#96b5d2;
+  --st-btn-green:#1f6f5c;
+  --st-btn-blue:#3a4a6b;
+  --st-btn-red:#95453f;
+  --st-msg-user-bg:#1f4a52;
+  --st-msg-user-ink:#d3dcde;
+  --st-msg-asst-bg:#212934;
+  --st-msg-asst-line:#3c4a5a;
+  --st-info:#6b93bb;
+  --st-warn:#bda05f;
+  --st-danger:#cd8a87;
+  --st-code-bg:#141a21;
+  --st-code-ink:#a7b0b9;
+  --st-code-line:#2f3a46;
+  --st-mark:#534f2c;
+  --st-mark-ink:#e3e2d6;
+  --st-mark-active:#635e30;
+  --st-sel:#2e4258;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* C2 · Soft Slate + серо-зелёные  (основа: soft-slate) — заголовки в тон акценту: зелёно-серые, без голубизны */
+[data-theme="soft-slate-c2"]{
+  color-scheme:dark;
+  --st-bg:#1a2027;
+  --st-surface:#212934;
+  --st-surface-2:#28323e;
+  --st-surface-3:#2f3a48;
+  --st-line:#3c4a5a;
+  --st-line-soft:#2f3a46;
+  --st-text-1:#a2adb7;
+  --st-text-2:#919ca7;
+  --st-text-3:#b5bfc8;
+  --st-h2:#9abaa6;
+  --st-h3:#93ae9e;
+  --st-h4:#8ba294;
+  --st-accent:#1f6f5c;
+  --st-accent-hover:#288a72;
+  --st-accent-ink:#dde6e3;
+  --st-accent-text:#8fb9a2;
+  --st-accent-tint:#243a37;
+  --st-link:#7fa3c4;
+  --st-link-hover:#96b5d2;
+  --st-btn-green:#1f6f5c;
+  --st-btn-blue:#3a4a6b;
+  --st-btn-red:#95453f;
+  --st-msg-user-bg:#1f4a52;
+  --st-msg-user-ink:#d3dcde;
+  --st-msg-asst-bg:#212934;
+  --st-msg-asst-line:#3c4a5a;
+  --st-info:#6b93bb;
+  --st-warn:#bda05f;
+  --st-danger:#cd8a87;
+  --st-code-bg:#141a21;
+  --st-code-ink:#a7b0b9;
+  --st-code-line:#2f3a46;
+  --st-mark:#534f2c;
+  --st-mark-ink:#e3e2d6;
+  --st-mark-active:#635e30;
+  --st-sel:#2e4258;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* C3 · Soft Slate + серо-бежевые  (основа: soft-slate) — тёплый контраст к холодной базе: заголовки единственное тёплое пятно */
+[data-theme="soft-slate-c3"]{
+  color-scheme:dark;
+  --st-bg:#1a2027;
+  --st-surface:#212934;
+  --st-surface-2:#28323e;
+  --st-surface-3:#2f3a48;
+  --st-line:#3c4a5a;
+  --st-line-soft:#2f3a46;
+  --st-text-1:#a2adb7;
+  --st-text-2:#919ca7;
+  --st-text-3:#b5bfc8;
+  --st-h2:#b7b0a2;
+  --st-h3:#ada69a;
+  --st-h4:#a49e93;
+  --st-accent:#1f6f5c;
+  --st-accent-hover:#288a72;
+  --st-accent-ink:#dde6e3;
+  --st-accent-text:#8fb9a2;
+  --st-accent-tint:#243a37;
+  --st-link:#7fa3c4;
+  --st-link-hover:#96b5d2;
+  --st-btn-green:#1f6f5c;
+  --st-btn-blue:#3a4a6b;
+  --st-btn-red:#95453f;
+  --st-msg-user-bg:#1f4a52;
+  --st-msg-user-ink:#d3dcde;
+  --st-msg-asst-bg:#212934;
+  --st-msg-asst-line:#3c4a5a;
+  --st-info:#6b93bb;
+  --st-warn:#bda05f;
+  --st-danger:#cd8a87;
+  --st-code-bg:#141a21;
+  --st-code-ink:#a7b0b9;
+  --st-code-line:#2f3a46;
+  --st-mark:#534f2c;
+  --st-mark-ink:#e3e2d6;
+  --st-mark-active:#635e30;
+  --st-sel:#2e4258;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* D1 · Deep Muted + дымчато-голубые  (основа: deep-muted) — самая тёмная база, текст 5–6:1, заголовки едва светлее текста */
+[data-theme="deep-muted-c1"]{
+  color-scheme:dark;
+  --st-bg:#121415;
+  --st-surface:#171a1b;
+  --st-surface-2:#1d2021;
+  --st-surface-3:#232627;
+  --st-line:#2c3133;
+  --st-line-soft:#212425;
+  --st-text-1:#9ba0a2;
+  --st-text-2:#898f94;
+  --st-text-3:#a8adaf;
+  --st-h2:#93a7b5;
+  --st-h3:#8c9faa;
+  --st-h4:#85959f;
+  --st-accent:#2e5c3a;
+  --st-accent-hover:#3a6f47;
+  --st-accent-ink:#dde2dd;
+  --st-accent-text:#8bb094;
+  --st-accent-tint:#1e2a21;
+  --st-link:#6f8ca3;
+  --st-link-hover:#84a0b6;
+  --st-btn-green:#2e5c3a;
+  --st-btn-blue:#3b4156;
+  --st-btn-red:#7f3f3a;
+  --st-msg-user-bg:#23331f;
+  --st-msg-user-ink:#c8cec7;
+  --st-msg-asst-bg:#171a1b;
+  --st-msg-asst-line:#2c3133;
+  --st-info:#5f83a0;
+  --st-warn:#b39a63;
+  --st-danger:#bd7d77;
+  --st-code-bg:#0f1112;
+  --st-code-ink:#a3a8aa;
+  --st-code-line:#212425;
+  --st-mark:#453e23;
+  --st-mark-ink:#dad8cc;
+  --st-mark-active:#574d29;
+  --st-sel:#26323d;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* D2 · Deep Muted + серо-зелёные  (основа: deep-muted) — почти монохром: ни одного насыщенного цвета на экране */
+[data-theme="deep-muted-c2"]{
+  color-scheme:dark;
+  --st-bg:#121415;
+  --st-surface:#171a1b;
+  --st-surface-2:#1d2021;
+  --st-surface-3:#232627;
+  --st-line:#2c3133;
+  --st-line-soft:#212425;
+  --st-text-1:#9ba0a2;
+  --st-text-2:#898f94;
+  --st-text-3:#a8adaf;
+  --st-h2:#94ab9a;
+  --st-h3:#8da394;
+  --st-h4:#86978c;
+  --st-accent:#2e5c3a;
+  --st-accent-hover:#3a6f47;
+  --st-accent-ink:#dde2dd;
+  --st-accent-text:#8bb094;
+  --st-accent-tint:#1e2a21;
+  --st-link:#6f8ca3;
+  --st-link-hover:#84a0b6;
+  --st-btn-green:#2e5c3a;
+  --st-btn-blue:#3b4156;
+  --st-btn-red:#7f3f3a;
+  --st-msg-user-bg:#23331f;
+  --st-msg-user-ink:#c8cec7;
+  --st-msg-asst-bg:#171a1b;
+  --st-msg-asst-line:#2c3133;
+  --st-info:#5f83a0;
+  --st-warn:#b39a63;
+  --st-danger:#bd7d77;
+  --st-code-bg:#0f1112;
+  --st-code-ink:#a3a8aa;
+  --st-code-line:#212425;
+  --st-mark:#453e23;
+  --st-mark-ink:#dad8cc;
+  --st-mark-active:#574d29;
+  --st-sel:#26323d;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* D3 · Deep Muted + серо-бежевые  (основа: deep-muted) — минимум света плюс чуть тёплые заголовки */
+[data-theme="deep-muted-c3"]{
+  color-scheme:dark;
+  --st-bg:#121415;
+  --st-surface:#171a1b;
+  --st-surface-2:#1d2021;
+  --st-surface-3:#232627;
+  --st-line:#2c3133;
+  --st-line-soft:#212425;
+  --st-text-1:#9ba0a2;
+  --st-text-2:#898f94;
+  --st-text-3:#a8adaf;
+  --st-h2:#ada698;
+  --st-h3:#a59e92;
+  --st-h4:#9d978c;
+  --st-accent:#2e5c3a;
+  --st-accent-hover:#3a6f47;
+  --st-accent-ink:#dde2dd;
+  --st-accent-text:#8bb094;
+  --st-accent-tint:#1e2a21;
+  --st-link:#6f8ca3;
+  --st-link-hover:#84a0b6;
+  --st-btn-green:#2e5c3a;
+  --st-btn-blue:#3b4156;
+  --st-btn-red:#7f3f3a;
+  --st-msg-user-bg:#23331f;
+  --st-msg-user-ink:#c8cec7;
+  --st-msg-asst-bg:#171a1b;
+  --st-msg-asst-line:#2c3133;
+  --st-info:#5f83a0;
+  --st-warn:#b39a63;
+  --st-danger:#bd7d77;
+  --st-code-bg:#0f1112;
+  --st-code-ink:#a3a8aa;
+  --st-code-line:#212425;
+  --st-mark:#453e23;
+  --st-mark-ink:#dad8cc;
+  --st-mark-active:#574d29;
+  --st-sel:#26323d;
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+/* As-is: тёмная тема из web/tokens.css — снимок текущего приложения — для честного сравнения */
+[data-theme="baseline"]{
+  color-scheme:dark;
+  --st-bg:#0e1113;
+  --st-surface:#161a1d;
+  --st-surface-2:#1d2226;
+  --st-surface-3:#1d2226;
+  --st-line:#2a3036;
+  --st-line-soft:#22272c;
+  --st-text-1:#eef1f3;
+  --st-text-2:#8e979f;
+  --st-text-3:#eef1f3;
+  --st-accent:#006400;
+  --st-accent-hover:#007d00;
+  --st-accent-ink:#ffffff;
+  --st-accent-text:#6fae6f;
+  --st-accent-tint:#17301b;
+  --st-link:#6fae6f;
+  --st-link-hover:#6fae6f;
+  --st-btn-green:#006400;
+  --st-btn-blue:#282880;
+  --st-btn-red:#b90000;
+  --st-msg-user-bg:#006400;
+  --st-msg-user-ink:#ffffff;
+  --st-msg-asst-bg:#161a1d;
+  --st-msg-asst-line:#2a3036;
+  --st-info:#3aa9ff;
+  --st-warn:#f5b53d;
+  --st-danger:#e69a9a;
+  --st-code-bg:#161a1d;
+  --st-code-ink:#eef1f3;
+  --st-code-line:#2a3036;
+  --st-mark:#ff9800;
+  --st-mark-ink:#000000;
+  --st-mark-active:#ff9800;
+  --st-sel:#282880;
+  --st-h2:var(--st-text-3);
+  --st-h3:var(--st-text-3);
+  --st-h4:var(--st-text-3);
+  --st-ink:var(--st-text-3);
+  --st-ink-soft:var(--st-text-1);
+  --st-ink-muted:var(--st-text-2);
+  --st-icon:var(--st-text-1);
+  --st-focus:var(--st-link);
+}
+
+</style>
+<style>
+:root{--st-font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--st-mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  --st-r:12px;--st-r-sm:8px;--st-r-pill:9999px}
+/* Оформление самого редактора (панели, кнопки, ползунки, поля) НЕ зависит от редактируемой
+   палитры: свои переменные --ui-*, которые apply() не перезаписывает. Образец Strawberry
+   (.main/.bubble/.code/...) по-прежнему красится токенами --st-*. */
+:root{--ui-bg:#1f2328;--ui-surface:#252a30;--ui-surface-2:#2b3138;--ui-line:#3d454e;--ui-line-soft:#32383f;
+  --ui-text-1:#d3d9de;--ui-text-2:#9aa3ab;--ui-accent:#7aa7d9;--ui-tint:#2a3440;
+  --ui-primary:#3f7a58;--ui-primary-ink:#eef4f0;--ui-h:#c6d2dc}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ui-bg);color:var(--ui-text-1);font:15px/1.55 var(--st-font)}
+.app{display:flex;gap:14px;padding:14px;align-items:flex-start}
+.side{width:392px;flex:none;display:flex;flex-direction:column;gap:12px;position:sticky;top:14px;
+  max-height:calc(100vh - 28px);overflow:auto}
+#editors{max-height:calc(100vh - 330px);min-height:280px;overflow-y:auto;overflow-x:hidden;padding-right:4px}
+#themeList,#savedList{max-height:30vh;overflow:auto}
+#catalog{display:none;margin:8px 0 2px}
+#catalog.open{display:block}
+.curline{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.curline h2{font-size:14px}
+.btn.sm{height:30px;padding:0 8px;font-size:12px;flex:none}
+.btn.sm.icon{width:30px;padding:0;text-align:center}
+.row.exports{flex-wrap:nowrap;margin-top:6px}
+.row.compact{margin-top:6px;gap:5px}
+.row.compact input[type=text]{min-width:90px}
+.swatches{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0 2px}
+.swatches i{width:16px;height:16px;border-radius:4px;border:1px solid var(--ui-line);display:block}
+/* точная настройка H/S/L: показываем только для цветов выбранного элемента образца */
+.fine{display:none;gap:4px;align-items:center;grid-column:1/-1}
+.tok.exact .fine{display:flex}
+.fine input[type=number]{width:56px;height:26px;padding:0 4px;border-radius:6px;border:1px solid var(--ui-line);
+  background:var(--ui-bg);color:var(--ui-text-1);font:inherit;font-size:12px}
+.fine .sl{font-size:11px}
+.card{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--st-r);padding:12px}
+.card h2{font-size:14px;margin:0 0 6px;color:var(--ui-h)}
+.card .sub{font-size:12px;color:var(--ui-text-2);margin:0 0 8px}
+.grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-text-2);margin:12px 0 5px}
+.tbtn{display:block;width:100%;text-align:left;margin:0 0 5px;padding:8px 10px;border-radius:var(--st-r-sm);
+  border:1px solid var(--ui-line);background:var(--ui-surface-2);color:var(--ui-text-1);font:inherit;cursor:pointer}
+.tbtn[aria-pressed="true"]{border-color:var(--ui-accent)}
+.tbtn small{display:block;font-size:11px;color:var(--ui-text-2);margin-top:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn{height:34px;padding:0 12px;border-radius:var(--st-r-sm);border:1px solid var(--ui-line);
+  background:var(--ui-surface-2);color:var(--ui-text-1);font:inherit;cursor:pointer}
+.btn.primary{background:var(--ui-primary);color:var(--ui-primary-ink);border-color:transparent}
+.btn:disabled{opacity:.45}
+.mini{font-size:11px;color:var(--ui-text-2);margin-top:6px}
+.csspanel{border:1px solid var(--ui-line-soft);border-radius:var(--st-r-sm);background:var(--ui-bg);padding:4px 10px 10px;margin-top:8px}
+.csspanel select{height:30px;padding:0 8px;border-radius:6px;border:1px solid var(--ui-line);
+  background:var(--ui-surface-2);color:var(--ui-text-1);font:inherit}
+.csshead{color:var(--ui-text-1);margin-top:8px}
+.csslist{margin:4px 0 0;padding-left:18px;font-size:11px;color:var(--ui-text-2)}
+.csslist li{margin:2px 0}
+input[type=text]{height:30px;padding:0 8px;border-radius:6px;border:1px solid var(--ui-line);
+  background:var(--ui-bg);color:var(--ui-text-1);font:inherit;flex:1;min-width:120px}
+/* редактор токенов: высоту и прокрутку задаёт правило #editors выше, здесь не переопределяем */
+.tok{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:7px 0;border-bottom:1px solid var(--ui-line-soft)}
+.tok.changed{background:var(--ui-tint);border-radius:6px;padding-left:6px}
+.tok .name{font-size:13px}
+.tok .hex{font:11px/1.4 var(--st-mono);color:var(--ui-text-2)}
+.tok .ctl{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+.tok input[type=color]{width:36px;height:26px;border:1px solid var(--ui-line);border-radius:6px;background:transparent;padding:0;flex:none}
+/* ползунки красятся фиксированным цветом интерфейса, а не токеном «Ссылки в чате» */
+.tok input[type=range]{flex:1;accent-color:var(--ui-accent);min-width:60px}
+.tok .sl{font:10px/1 var(--st-mono);color:var(--ui-text-2);width:34px;text-align:right;flex:none}
+.tok .rb{width:24px;height:24px;flex:none;border-radius:6px;border:1px solid var(--ui-line);background:transparent;color:var(--ui-text-2);cursor:pointer;font-size:12px}
+.tok .rb:disabled{opacity:.3}
+/* проверки */
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.chk{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--st-r);padding:12px}
+.chk .wrap{max-height:44vh;overflow:auto}
+.chk h3{font-size:13px;margin:0 0 4px;color:var(--ui-h)}
+.chk .note{font-size:11px;color:var(--ui-text-2);margin:0 0 8px}
+.chk table{width:100%;border-collapse:collapse;font-size:12px}
+.chk th,.chk td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--ui-line-soft);vertical-align:top}
+.chk th{color:var(--ui-text-2);font-weight:500;font-size:11px}
+.chk td.num{font:12px var(--st-mono);text-align:right;white-space:nowrap}
+.bad{color:var(--st-danger)}
+.warned{color:var(--st-warn)}
+.ok{color:var(--st-accent-text)}
+.sum{display:flex;gap:10px;flex-wrap:wrap;font:12px var(--st-mono);color:var(--ui-text-2);margin-top:6px}
+/* превью */
+.main{flex:1;min-width:0}
+.head{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;background:var(--st-surface);
+  border:1px solid var(--st-line);border-radius:var(--st-r);margin-bottom:12px}
+.head .brand{font-weight:700;color:var(--st-h3)}
+.head .meta{font-size:12px;color:var(--st-text-2)}
+.head .pill{margin-left:auto;font-size:12px;color:var(--st-text-2);border:1px solid var(--st-line);
+  background:var(--st-surface-2);border-radius:var(--st-r-pill);padding:5px 12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;flex-direction:column;gap:6px}
+.bubble{padding:14px 16px;border-radius:var(--st-r)}
+.user{align-self:flex-end}
+.user .bubble{background:var(--st-msg-user-bg);color:var(--st-msg-user-ink);border-bottom-right-radius:6px}
+.asst .bubble{background:var(--st-msg-asst-bg);color:var(--st-text-1);border:1px solid var(--st-msg-asst-line);border-bottom-left-radius:6px}
+.meta-line{font-size:12px;color:var(--st-text-2)}
+.bubble h2{font-size:24px;margin:0 0 10px;color:var(--st-h2)}
+.bubble h3{font-size:19px;margin:14px 0 6px;color:var(--st-h3)}
+.bubble h4{font-size:16px;margin:12px 0 4px;color:var(--st-h4)}
+.bubble p{margin:0 0 10px}
+.bubble ul{margin:0 0 10px;padding-left:22px}
+.bubble a{color:var(--st-link)} .bubble a:hover{color:var(--st-link-hover)}
+.bubble code.inline{font:.92em var(--st-mono);background:var(--st-surface-2);border:1px solid var(--st-line-soft);border-radius:6px;padding:1px 5px}
+.bubble blockquote{margin:0 0 10px;padding-left:12px;border-left:3px solid var(--st-line);color:var(--st-text-2)}
+.bubble table{border-collapse:collapse;font-size:14px;margin:0 0 10px}
+.bubble th,.bubble td{border:1px solid var(--st-line);padding:6px 10px;text-align:left}
+.bubble th{color:var(--st-text-2);font-weight:500}
+.bubble mark{background:var(--st-mark);color:var(--st-mark-ink);padding:0 2px;border-radius:3px}
+.bubble mark.hot{background:var(--st-mark-active)}
+.code{border:1px solid var(--st-code-line);border-radius:var(--st-r-sm);background:var(--st-code-bg);color:var(--st-code-ink);margin:10px 0}
+.code .ch{display:flex;justify-content:space-between;padding:6px 12px;font-size:12px;color:var(--st-text-2);border-bottom:1px solid var(--st-code-line);background:var(--st-surface-2)}
+.code pre{margin:0;padding:12px;font:13px/1.6 var(--st-mono);white-space:pre-wrap}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bg{font-size:12px;padding:3px 9px;border-radius:var(--st-r-pill);border:1px solid var(--st-line);background:var(--st-surface-2);color:var(--st-text-2)}
+.bg.ok{color:var(--st-accent-text);background:var(--st-accent-tint)} .bg.warn{color:var(--st-warn)} .bg.err{color:var(--st-danger)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pb{height:36px;padding:0 14px;border-radius:var(--st-r-sm);border:1px solid transparent;font:inherit;cursor:pointer}
+.pb.primary{background:var(--st-btn-green);color:var(--st-accent-ink)}
+.pb.blue{background:var(--st-btn-blue);color:var(--st-accent-ink)} .pb.red{background:var(--st-btn-red);color:var(--st-accent-ink)}
+.pb.off{background:var(--st-surface-2);color:var(--st-text-1);border-color:var(--st-line)}
+.pb.icon{width:36px;padding:0;background:transparent;color:var(--st-text-2);border-color:var(--st-line)}
+.sw{width:40px;height:22px;border-radius:var(--st-r-pill);border:0;background:var(--st-line);position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--st-surface)}
+.sw[aria-checked="true"]{background:var(--st-btn-green)} .sw[aria-checked="true"]::after{transform:translateX(18px);background:var(--st-accent-ink)}
+.chip{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:var(--st-r-pill);background:var(--st-accent-tint);color:var(--st-accent-text);font-size:12px;border:1px solid var(--st-line-soft)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.field label{font-size:13px;color:var(--st-text-2)}
+.field input{height:38px;padding:0 12px;border-radius:var(--st-r-sm);border:1px solid var(--st-line);background:var(--st-surface);color:var(--st-text-1);font:inherit}
+.field input:focus{outline:2px solid var(--st-link);outline-offset:1px;border-color:var(--st-link)}
+/* --- этап 4: связи образец <-> редактор --- */
+.pick{cursor:pointer}
+.role{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--st-text-2);margin:0 0 4px}
+.pick:hover{outline:1px dashed rgba(255,214,64,.9);outline-offset:2px}
+.pick.sel{outline:2px solid #ffd640;outline-offset:2px}
+.tok.hilite{outline:1px solid #ffd640;outline-offset:-1px;border-radius:6px}
+.grp.clickable{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+.grp.clickable:hover{color:var(--ui-text-1)}
+.grp .caret{font-size:9px;color:var(--ui-text-2)}
+.chk tbody tr{cursor:pointer}
+.chk tbody tr:hover td{background:var(--ui-surface-2)}
+.chk tbody tr.sel td{outline:1px solid #ffd640;outline-offset:-1px}
+.chk .hint{font-size:11px;color:var(--ui-text-2)}
+.link-note{font-size:11px;color:var(--ui-text-2);margin-top:6px;line-height:1.45}
+.link-note b{color:var(--ui-text-1)}
+@media (max-width:1180px){.checks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="card">
+      <div class="curline">
+        <div>
+          <h2 id="curLabel">—</h2>
+          <p class="sub" id="curDesc"></p>
+        </div>
+        <button class="btn" id="catBtn" type="button" aria-expanded="false" aria-controls="catalog">Выбрать другую палитру ▾</button>
+      </div>
+      <div class="swatches" id="curSwatches" title="Основные цвета текущей палитры"></div>
+      <div id="catalog">
+        <div class="mini">Оригиналы не меняются: выбор палитры только загружает её в редактор.</div>
+        <div id="themeList"></div>
+        <div class="grp">Свои варианты (в браузере)</div>
+        <div id="savedList"></div>
+      </div>
+      <div class="row">
+        <input type="text" id="saveName" placeholder="имя своего варианта">
+        <button class="btn primary" id="saveBtn" type="button">Сохранить как своё</button>
+      </div>
+      <div class="row compact exports">
+        <button class="btn sm" id="resetBtn" type="button" title="Сбросить к исходной палитре">Сбросить</button>
+        <button class="btn sm icon" id="exportBtn" type="button" title="Скопировать JSON палитры в буфер обмена" aria-label="Скопировать JSON">⧉</button>
+        <button class="btn sm" id="fileBtn" type="button" title="Скачать JSON текущей палитры в файл">Экспорт в JSON</button>
+        <button class="btn sm" id="cssBtn" type="button" title="Собрать custom-theme.css: только выбранный режим приложения, штатные файлы не меняются" aria-expanded="false" aria-controls="cssPanel">Экспорт в CSS</button>
+      </div>
+      <div class="csspanel" id="cssPanel" hidden>
+        <div class="mini">Тема действует только в одном режиме приложения: второй остаётся штатным, переключатель темы сохраняет смысл. Строка подключения — одна, в index.html после встроенных стилей; отключение темы = удалить или закомментировать эту строку.</div>
+        <div class="row compact">
+          <label class="mini" for="cssMode">Режим приложения для этой темы</label>
+          <select id="cssMode"><option value="dark">тёмный (data-theme="dark")</option><option value="light">светлый (data-theme="light")</option></select>
+          <span class="mini" id="cssGuess"></span>
+        </div>
+        <div class="mini" id="cssCount"></div>
+        <div class="mini csshead">Объединения — один цвет правит несколькими местами:</div>
+        <ul class="csslist" id="cssMerge"></ul>
+        <div class="mini csshead">Не применяются (в приложении нет адресата):</div>
+        <ul class="csslist" id="cssSkip"></ul>
+        <div class="mini" id="cssDiff"></div>
+        <div class="row compact">
+          <button class="btn sm primary" id="cssDl" type="button">Скачать custom-theme.css</button>
+          <button class="btn sm" id="cssCopy" type="button">Скопировать CSS</button>
+        </div>
+        <div class="mini">Файл в G:\Strawberry\web\ редактор не перезаписывает: скачивается копия, замену делает человек. Если custom-theme.css уже подключён — сравните его с новой копией перед заменой.</div>
+      </div>
+      <div class="mini" id="status">—</div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-top:0" title="Стандартный выбор цвета Windows + полоски тона, насыщенности и яркости. Любая правка мгновенно пересчитывает обе таблицы.">
+        <h2 style="margin:0 0 6px">Цвета палитры</h2>
+      </div>
+      <div class="row compact"><input type="text" id="tokSearch" placeholder="поиск цвета" aria-label="поиск цвета"></div>
+      <div class="row compact">
+        <button class="btn sm" id="dimAll" type="button" title="Приглушить все цвета палитры на 5% по яркости">− 5% яркости</button>
+        <button class="btn sm" id="brightAll" type="button" title="Осветлить все цвета палитры на 5% по яркости">+ 5% яркости</button>
+        <button class="btn sm" id="expandAll" type="button" title="Развернуть все группы цветов">Развернуть группы</button>
+      </div>
+      <div id="editors"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="head">
+      <span class="brand">Strawberry</span>
+      <span class="meta" id="themeName">—</span>
+      <span class="pill">образец с одинаковой разметкой</span>
+    </div>
+    <div class="stack">
+      <div class="msg user"><div class="bubble">Покажи длинный ответ: заголовки, код, таблица, ссылки, вложения и статусы.</div>
+        <div class="meta-line">Вы · 3 декабря 2026, 23:40</div></div>
+      <div class="msg asst"><div class="role">Ответ ассистента</div><div class="bubble">
+        <h2>H2 — заголовок ответа</h2>
+        <p>Основной текст ответа идёт обычным абзацем и набирается несколькими строками, чтобы
+        было видно межстрочный интервал и длину строки на реальной ширине окна. Здесь
+        <a href="#">обычная ссылка</a>, здесь <code class="inline">inline-код</code>, дальше
+        <mark>подсветка найденного слова</mark> и <mark class="hot">текущее совпадение</mark>.
+        Абзац продолжает мысль и плавно переходит к следующему разделу ответа, а не обрывается
+        на одной строке. Именно этот блок читает пользователь чаще всего, поэтому его цвета
+        важнее всего.</p>
+        <h3>H3 — раздел ответа</h3>
+        <ul><li>пункт с <b>выделением</b>;</li><li>пункт со <a href="#">ссылкой на вложение</a>.</li></ul>
+        <h4>H4 — короткий подпункт</h4>
+        <p>Разница H2 → H3 → H4 строится размером и оттенком, а не яркостью.</p>
+        <blockquote>Цитата — вторичный уровень текста.</blockquote>
+        <table><thead><tr><th>Элемент</th><th>Где смотреть</th></tr></thead><tbody>
+        <tr><td>таблица</td><td>границы и шапка</td></tr><tr><td>подложки</td><td>карточка и поднятая поверхность</td></tr></tbody></table>
+        <div class="code"><div class="ch"><span>python</span><span>копировать</span></div>
+<pre>def plan(chats):
+    # комментарий в коде
+    return sum(len(c["messages"]) for c in chats)</pre></div>
+        <div class="badges"><span class="bg ok">готово</span><span class="bg">в очереди</span><span class="bg warn">внимание</span><span class="bg err">ошибка</span></div>
+        <div class="btns">
+          <button class="pb primary" type="button">Основная</button>
+          <button class="pb blue" type="button">Синяя</button>
+          <button class="pb red" type="button">Красная</button>
+          <button class="pb icon" type="button">✕</button>
+          <button class="sw" type="button" aria-checked="true"></button>
+          <span class="chip">📎 вложение.png</span>
+        </div>
+        <div class="field"><label for="f">Поле ввода</label><input id="f" placeholder="Вопрос модели…"></div>
+      </div>
+      <div class="meta-line">Strawberry · 3 декабря 2026, 23:40 · 312 токенов</div></div>
+    </div>
+
+    <div class="sum" id="summary"></div>
+    <div class="link-note" id="linkNote">Щёлкните по элементу образца, по строке таблицы или по названию цвета слева — связи подсветятся сами.</div>
+
+    <div class="checks">
+      <div class="chk">
+        <h3>WCAG — формальный минимум читаемости</h3>
+        <p class="note">Правила 1.4.3 / 1.4.11: контраст не ниже порога. Пройденный порог не означает «комфортно».</p>
+        <div class="wrap"><table><thead><tr><th>Элемент</th><th>Пара</th><th>Контраст</th><th>Порог</th><th></th></tr></thead>
+        <tbody id="wcagBody"></tbody></table></div>
+        <div class="mini" id="wcagStatus"></div>
+      </div>
+      <div class="chk">
+        <h3>Комфорт после IOL — экспериментальные эвристики</h3>
+        <p class="note">Не медицинская норма и не диагноз: пороги подобраны вручную в этой лаборатории для сравнения вариантов между собой. Проход здесь не заменяет осмотр врача.</p>
+        <div class="wrap"><table><thead><tr><th>Показатель</th><th>Значение</th><th>Порог</th><th>Смысл</th></tr></thead>
+        <tbody id="iolBody"></tbody></table></div>
+        <div class="mini" id="iolStatus"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// Общий модуль лаборатории: цвета, критерии WCAG и эвристики комфорта после IOL.
+// Используется и в браузере (window.LAB_CORE), и в Node (require) — чтобы проверки
+// на странице и в консольных тестах считали одно и то же.
+(function (root) {
+  "use strict";
+
+  // ---- цвет ---------------------------------------------------------------
+  const norm = (h) => {
+    h = (h || "").trim();
+    if (h.startsWith("#")) h = h.slice(1);
+    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+    return h.slice(0, 6);
+  };
+  const hexToRgb = (h) => { const s = norm(h); return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16) || 0); };
+  const rgbToHex = (rgb) => "#" + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  const lum = (rgb) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
+  const L = (hex) => lum(hexToRgb(hex));
+  const ratio = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const rgbToHsl = (rgb) => {
+    const [r, g, b] = rgb.map((v) => v / 255);
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    const l = (mx + mn) / 2;
+    const s = d === 0 ? 0 : d / (1 - Math.abs(mx + mn - 1));
+    let h = 0;
+    if (d !== 0) {
+      if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+      h *= 60; if (h < 0) h += 360;
+    }
+    return { h, s, l };
+  };
+  const hslToHex = ({ h, s, l }) => {
+    s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) [r, g, b] = [c, x, 0]; else if (h < 120) [r, g, b] = [x, c, 0];
+    else if (h < 180) [r, g, b] = [0, c, x]; else if (h < 240) [r, g, b] = [0, x, c];
+    else if (h < 300) [r, g, b] = [x, 0, c]; else [r, g, b] = [c, 0, x];
+    return rgbToHex([(r + m) * 255, (g + m) * 255, (b + m) * 255]);
+  };
+  const hexToHsl = (hex) => rgbToHsl(hexToRgb(hex));
+  // сдвиг яркости/насыщенности/тона на проценты от текущего значения
+  const adjust = (hex, dL, dS, dH) => {
+    const c = hexToHsl(hex);
+    return hslToHex({ h: (c.h + (dH || 0) + 360) % 360, s: c.s * (1 + (dS || 0) / 100), l: c.l * (1 + (dL || 0) / 100) });
+  };
+  const setLightness = (hex, l01) => { const c = hexToHsl(hex); return hslToHex({ h: c.h, s: c.s, l: l01 }); };
+  const setSaturation = (hex, s01) => { const c = hexToHsl(hex); return hslToHex({ h: c.h, s: s01, l: c.l }); };
+  const setHue = (hex, deg) => { const c = hexToHsl(hex); return hslToHex({ h: ((deg % 360) + 360) % 360, s: c.s, l: c.l }); };
+  const isDark = (hex) => L(hex) < 0.2;
+
+  // ---- токены палитры (что редактируем и как это называть) ----------------
+  const TOKEN_GROUPS = [
+    ["Фон и поверхности", [
+      ["bg", "Фон окна"], ["surface", "Карточка / панель"], ["surface-2", "Поднятая поверхность"],
+      ["surface-3", "Третья поверхность (поп-ап)"], ["sel", "Выделение мышью"],
+    ]],
+    ["Текст", [
+      ["text-1", "Основной текст"], ["text-2", "Вторичный текст"], ["text-3", "Служебный текст (метки, вкладки, иконки)"],
+    ]],
+    ["Заголовки", [["h2", "Заголовок H2"], ["h3", "Заголовок H3"], ["h4", "Заголовок H4"]]],
+    ["Ссылки", [["link", "Ссылки"], ["link-hover", "Ссылки при наведении"]]],
+    ["Границы и фокус", [["line", "Границы"], ["line-soft", "Мягкие границы"], ["focus", "Обводка фокуса"]]],
+    ["Акцент и кнопки", [
+      ["accent", "Акцент (заливка)"], ["accent-hover", "Акцент при наведении"],
+      ["accent-ink", "Текст на акценте"], ["accent-text", "Акцент как текст"],
+      ["accent-tint", "Акцентная подложка"], ["btn-green", "Кнопка основная"],
+      ["btn-green-hover", "Основная кнопка при наведении"],
+      ["btn-blue", "Кнопка синяя"], ["btn-blue-hover", "Синяя кнопка при наведении"],
+      ["btn-red", "Кнопка красная"], ["btn-red-hover", "Красная кнопка при наведении"],
+      ["btn-ink", "Текст цветных кнопок"], ["btn-secondary-bg", "Фон вторичной кнопки"],
+      ["switch-thumb", "Бегунок переключателя"],
+    ]],
+    ["Пузыри сообщений", [
+      ["msg-user-bg", "Фон пузыря пользователя"], ["msg-user-ink", "Текст пузыря пользователя"],
+      ["msg-asst-bg", "Фон ответа модели"], ["msg-asst-line", "Граница ответа модели"],
+    ]],
+    ["Статусы", [
+      ["info", "Информация"], ["info-tint", "Подложка «информация»"], ["info-text", "Текст «информация»"],
+      ["warn", "Предупреждение"], ["warn-tint", "Подложка «предупреждение»"], ["warn-text", "Текст «предупреждение»"],
+      ["danger", "Ошибка"], ["danger-tint", "Подложка «ошибка»"], ["danger-text", "Текст «ошибка»"],
+    ]],
+    ["Код", [["code-bg", "Фон блока кода"], ["code-ink", "Текст кода"], ["code-line", "Граница кода"]]],
+    ["Подсветка поиска", [["mark", "Подсветка совпадения"], ["mark-ink", "Текст на подсветке"], ["mark-active", "Текущее совпадение"]]],
+  ];
+  const TOKENS = TOKEN_GROUPS.flatMap(([, list]) => list);
+  const TOKEN_LABEL = Object.fromEntries(TOKENS);
+
+  // Значения для токенов, которых нет в палитрах, сохранённых до 8.2.
+  // Старая палитра при этом не «ломается»: недостающие роли получают то же,
+  // что приложение показывало раньше. Функция может опираться на другие токены
+  // и на режим темы (этап 8.3): status-токены берутся из соответствующего
+  // блока tokens.css — светлого или тёмного.
+  const TOKEN_DEFAULTS = {
+    "text-3": "#6f6f6f",
+    focus: "#282880",
+    "btn-green-hover": (p) => (p["btn-green"] ? adjust(p["btn-green"], -12, 0, 0) : "#004d00"),
+    "btn-blue-hover": (p) => (p["btn-blue"] ? adjust(p["btn-blue"], -12, 0, 0) : "#1e1e66"),
+    "btn-red-hover": (p) => (p["btn-red"] ? adjust(p["btn-red"], -12, 0, 0) : "#940000"),
+    "btn-ink": "#ffffff",
+    // вторичная кнопка в приложении прозрачна по умолчанию (этап 8.3)
+    "btn-secondary-bg": "transparent",
+    "switch-thumb": "#ffffff",
+    "info-tint": (p, m) => (m === "dark" ? "rgba(58,169,255,.12)" : "#e8f4ff"),
+    "info-text": (p, m) => (m === "dark" ? "#7cc4ff" : "#0668c2"),
+    "warn-tint": (p, m) => (m === "dark" ? "rgba(245,181,61,.12)" : "#fff6e0"),
+    "warn-text": (p, m) => (m === "dark" ? "#f8c96a" : "#8a5a00"),
+    "danger-tint": (p, m) => (m === "dark" ? "rgba(185,0,0,.18)" : "#f6e9e9"),
+    "danger-text": (p, m) => (m === "dark" ? "#e69a9a" : "#9c0000"),
+  };
+  // mode — режим приложения для этой палитры; если не передан, берём предполагаемый по самой палитре.
+  const normalizePalette = (t, mode) => {
+    const out = Object.assign({}, t || {});
+    const m = mode === "light" || mode === "dark" ? mode : suggestMode(out);
+    for (const [k, v] of Object.entries(TOKEN_DEFAULTS)) {
+      if (!out[k]) out[k] = typeof v === "function" ? v(out, m) : v;
+    }
+    return out;
+  };
+
+  // ---- критерий 1: WCAG (формальный минимум читаемости) -------------------
+  // min — жёсткое требование; выше min формально «пройдено», даже если глаз устаёт.
+  const WCAG_PAIRS = [
+    ["text-1", "bg", "Основной текст на фоне окна", 4.5],
+    ["text-1", "surface", "Основной текст на карточке", 4.5],
+    ["text-2", "surface", "Вторичный текст на карточке", 4.5],
+    ["text-2", "surface-2", "Вторичный текст на поднятой поверхности", 4.5],
+    ["text-3", "surface", "Акцентный уровень текста на карточке", 4.5],
+    ["h2", "surface", "Заголовок H2 на карточке", 4.5],
+    ["h3", "surface", "Заголовок H3 на карточке", 4.5],
+    ["h4", "surface", "Заголовок H4 на карточке", 4.5],
+    ["link", "surface", "Ссылки на карточке", 4.5],
+    ["link-hover", "surface", "Ссылки при наведении", 4.5],
+    ["accent-text", "surface", "Акцентный зелёный как текст", 4.5],
+    ["accent-text", "accent-tint", "Зелёный текст на акцентной подложке", 4.5],
+    ["accent-ink", "accent", "Текст на акцентной заливке", 4.5],
+    ["btn-ink", "btn-green", "Текст основной кнопки", 4.5],
+    ["btn-ink", "btn-blue", "Текст синей кнопки", 4.5],
+    ["btn-ink", "btn-red", "Текст красной кнопки", 4.5],
+    ["msg-user-ink", "msg-user-bg", "Текст пузыря пользователя", 4.5],
+    ["text-3", "surface", "Служебный текст на карточке", 4.5],
+    ["text-3", "bg", "Служебный текст на фоне окна", 4.5],
+    ["info-text", "info-tint", "Текст бейджа «информация»", 4.5],
+    ["warn-text", "warn-tint", "Текст бейджа «предупреждение»", 4.5],
+    ["danger-text", "danger-tint", "Текст бейджа «ошибка»", 4.5],
+    ["focus", "bg", "Обводка фокуса на фоне окна (не текст)", 3.0],
+    ["focus", "surface", "Обводка фокуса на карточке (не текст)", 3.0],
+    ["text-1", "msg-asst-bg", "Основной текст ответа модели", 4.5],
+    ["code-ink", "code-bg", "Текст в блоке кода", 4.5],
+    ["mark-ink", "mark", "Текст на подсветке совпадения", 4.5],
+    ["mark-ink", "mark-active", "Текст на текущем совпадении", 4.5],
+    ["info", "surface", "Цвет информации на карточке", 3.0],
+    ["warn", "surface", "Цвет предупреждения на карточке", 3.0],
+    ["danger", "surface", "Цвет ошибки на карточке", 3.0],
+    ["warn", "surface-2", "Бейдж предупреждения", 3.0],
+    ["danger", "surface-2", "Бейдж ошибки", 3.0],
+    ["line", "surface", "Границы против карточки (не текст)", 1.3],
+    ["code-line", "code-bg", "Граница блока кода", 1.2],
+    ["msg-asst-line", "msg-asst-bg", "Граница ответа модели", 1.2],
+  ];
+
+  // ---- критерий 2: эвристики зрительного комфорта после IOL ---------------
+  // Это НЕ медицинская норма и НЕ замена осмотра: пороги подобраны вручную под
+  // конкретные палитры лаборатории и служат только для сравнения вариантов.
+  const IOL_LIMITS = {
+    textOnSurface: 8.5,   // контраст основного текста к карточке выше — режет
+    textLum: 0.42,        // яркость самого текста
+    headToText: 1.30,     // насколько заголовок светлее текста
+    linkToText: 1.22,     // насколько ссылка светлее текста
+    accentSat: 0.42,      // насыщенность акцентов и статусных цветов
+    codeLum: 0.45,        // яркость текста в коде
+    surfaceStep: 0.06,    // перепад яркости между поверхностями
+  };
+
+  function evaluate(p) {
+    const wcag = [], iol = [];
+    for (const [fg, bg, name, min] of WCAG_PAIRS) {
+      if (!p[fg] || !p[bg]) continue;
+      const r = ratio(p[fg], p[bg]);
+      wcag.push({ name, pair: `${fg} / ${bg}`, fg, bg, ratio: r, min, ok: r >= min });
+    }
+    const push = (rule, name, value, limit, note, tokens) =>
+      iol.push({ rule, name, value, limit, note, tokens: tokens || [], over: value > limit });
+
+    const rt = ratio(p["text-1"], p.surface);
+    push("textOnSurface", "Основной текст на карточке", rt, IOL_LIMITS.textOnSurface, "контраст выше порога — текст начинает резать глаз", ["text-1", "surface"]);
+    push("textLum", "Яркость основного текста (L)", L(p["text-1"]), IOL_LIMITS.textLum, "сам текст слишком светлый", ["text-1"]);
+    for (const h of ["h2", "h3", "h4"]) {
+      if (!p[h]) continue;
+      const k = (L(p[h]) + 0.05) / (L(p["text-1"]) + 0.05);
+      push("headToText", `Заголовок ${h.toUpperCase()} светлее текста`, k, IOL_LIMITS.headToText, "скачок яркости между текстом и заголовком", [h, "text-1"]);
+      push("accentSat", `Насыщенность заголовка ${h.toUpperCase()} (S)`, satOf(p[h]), IOL_LIMITS.accentSat, "заголовок становится цветным пятном", [h]);
+    }
+    if (p.link) {
+      const kl = (L(p.link) + 0.05) / (L(p["text-1"]) + 0.05);
+      push("linkToText", "Ссылка светлее текста", kl, IOL_LIMITS.linkToText, "ссылки перетягивают взгляд на себя", ["link", "text-1"]);
+    }
+    for (const c of ["info", "warn", "danger", "btn-blue", "btn-red"]) {
+      if (!p[c]) continue;
+      push("accentSat", `Насыщенность «${TOKEN_LABEL[c] || c}» (S)`, satOf(p[c]), IOL_LIMITS.accentSat, "насыщенный цвет на тёмном фоне даёт световое пятно", [c]);
+    }
+    if (p["code-ink"]) push("codeLum", "Яркость текста в коде (L)", L(p["code-ink"]), IOL_LIMITS.codeLum, "код светлее остального текста", ["code-ink"]);
+    if (p["surface-2"]) push("surfaceStep", "Перепад яркости карточка → поднятая поверхность", Math.abs(L(p.surface) - L(p["surface-2"])), IOL_LIMITS.surfaceStep, "ступенька между поверхностями заметна как вспышка", ["surface", "surface-2"]);
+    if (p["code-bg"]) push("surfaceStep", "Перепад яркости карточка → фон кода", Math.abs(L(p.surface) - L(p["code-bg"])), IOL_LIMITS.surfaceStep, "блок кода вспыхивает относительно текста", ["surface", "code-bg"]);
+
+    return {
+      wcag, iol,
+      wcagFails: wcag.filter((x) => !x.ok),
+      iolFlags: iol.filter((x) => x.over),
+      summary: {
+        textOnBg: ratio(p["text-1"], p.bg), textOnSurface: rt,
+        text2OnSurface: ratio(p["text-2"], p.surface),
+        h2: p.h2 ? ratio(p.h2, p.surface) : null,
+        link: ratio(p.link, p.surface), code: ratio(p["code-ink"], p["code-bg"]),
+        textLum: L(p["text-1"]),
+      },
+    };
+  }
+  const satOf = (hex) => hexToHsl(hex).s;
+
+  // ---- экспорт пользовательской темы в CSS (этап 7, вариант D) --------------------
+  // Соответствие токенов редактора переменным Strawberry. Проверено по файлам
+  // G:\Strawberry\web\tokens.css, components.css, app.css (см.
+  // Reports/CUSTOM_THEME_INTEGRATION_AUDIT.md). var — переменные приложения,
+  // status: full | partial | none. Фиктивных переменных не заводим: у none — var пуст.
+  const CSS_MAP = {
+    bg:            { var: ["--st-bg"], status: "full" },
+    surface:       { var: ["--st-surface"], status: "full" },
+    "surface-2":   { var: ["--st-surface-2"], status: "full" },
+    "surface-3":   { var: [], status: "none", note: "третьего уровня поверхностей в приложении нет" },
+    line:          { var: ["--st-line"], status: "full" },
+    "line-soft":   { var: ["--st-line-soft"], status: "full" },
+    "text-1":      { var: ["--st-ink"], status: "partial", note: "заодно задаёт h3 и h4 в пузырях (app.css:33-34)" },
+    "text-2":      { var: ["--st-ink-soft"], status: "full", note: "вторичный текст: текст пузырей, полей, вторичных кнопок" },
+    "text-3":      { var: ["--st-ink-muted"], status: "full", note: "служебный текст: метки, вкладки, иконки (с 8.2 разделён с text-2)" },
+    h2:            { var: [], status: "none", note: ".st-bubble h2 не стилизован" },
+    h3:            { var: [], status: "partial", note: "в приложении = --st-ink, то есть цвет text-1" },
+    h4:            { var: [], status: "partial", note: "в приложении = --st-ink, то есть цвет text-1" },
+    accent:        { var: ["--st-accent"], status: "full" },
+    "accent-hover":{ var: ["--st-accent-hover"], status: "full" },
+    "accent-ink":  { var: ["--st-accent-ink"], status: "full", note: "текст на акцентной заливке (чипы, плашки)" },
+    "accent-text": { var: ["--st-accent-text"], status: "full", note: "переменная общая со ссылкой, значение задаёт link" },
+    "accent-tint": { var: ["--st-accent-tint"], status: "full" },
+    link:          { var: ["--st-accent-text"], status: "partial", note: "перекрашивает и ссылки, и служебный текст (accent-text)" },
+    "link-hover":  { var: [], status: "none" },
+    focus:         { var: ["--st-focus"], status: "full", note: "обводка фокуса (с 8.2 в экспорте)" },
+    "btn-green":   { var: ["--st-btn-green"], status: "full", note: "включённые переключатели и постоянно активные кнопки" },
+    "btn-green-hover":{ var: ["--st-btn-green-hover"], status: "full" },
+    "btn-blue":    { var: ["--st-btn-blue"], status: "full" },
+    "btn-blue-hover":{ var: ["--st-btn-blue-hover"], status: "full" },
+    "btn-red":     { var: ["--st-btn-red"], status: "full" },
+    "btn-red-hover":{ var: ["--st-btn-red-hover"], status: "full" },
+    "btn-ink":     { var: ["--st-btn-ink"], status: "full", note: "текст основной, красной и синей кнопок (с 8.2)" },
+    "btn-secondary-bg":{ var: ["--st-btn-secondary-bg"], status: "full", note: "фон вторичной кнопки; по умолчанию transparent" },
+    "switch-thumb":{ var: ["--st-toggle-thumb"], status: "full", note: "бегунок переключателя (с 8.2)" },
+    "msg-user-bg": { var: ["--st-msg-user-bg"], status: "full", note: "независимая переменная, fallback на --st-accent (с 8.2)" },
+    "msg-user-ink":{ var: ["--st-msg-user-ink"], status: "full", note: "независимая переменная (с 8.2)" },
+    "msg-asst-bg": { var: ["--st-surface"], status: "partial", note: "в приложении = --st-surface" },
+    "msg-asst-line":{ var: ["--st-line"], status: "partial", note: "в приложении = --st-line" },
+    info:          { var: ["--st-info"], status: "full" },
+    "info-tint":   { var: ["--st-info-tint"], status: "full", note: "подложка информационного бейджа" },
+    "info-text":   { var: ["--st-info-text"], status: "full", note: "текст информационного бейджа" },
+    warn:          { var: ["--st-warn"], status: "full" },
+    "warn-tint":   { var: ["--st-warn-tint"], status: "full" },
+    "warn-text":   { var: ["--st-warn-text"], status: "full" },
+    danger:        { var: ["--st-danger"], status: "full" },
+    "danger-tint": { var: ["--st-danger-tint"], status: "full" },
+    "danger-text": { var: ["--st-danger-text"], status: "full" },
+    "code-bg":     { var: ["--st-code-bg"], status: "partial", note: "штатный CSS её не читает: нужен блок с !important" },
+    "code-ink":    { var: ["--st-code-ink"], status: "partial", note: "штатный CSS её не читает: нужен блок с !important" },
+    "code-line":   { var: ["--st-line"], status: "partial", note: "в приложении = --st-line (app.css:479, !important)" },
+    mark:          { var: [], status: "none", note: "подсветка поиска задана литералами в index.html" },
+    "mark-ink":    { var: [], status: "none" },
+    "mark-active": { var: [], status: "none" },
+    sel:           { var: [], status: "none", note: "::selection в приложении не стилизован" },
+  };
+
+  // Чей токен задаёт значение переменной, если на неё смотрят несколько токенов редактора.
+  // Правило 8.1.1: у каждой переменной ровно один писатель.
+  const CSS_PRIMARY = {
+    "--st-accent-text": "link", "--st-accent": "accent", "--st-line": "line",
+    "--st-ink": "text-1", "--st-surface": "surface",
+    "--st-ink-soft": "text-2", "--st-ink-muted": "text-3",
+    "--st-msg-user-bg": "msg-user-bg", "--st-msg-user-ink": "msg-user-ink",
+    "--st-btn-ink": "btn-ink", "--st-btn-secondary-bg": "btn-secondary-bg",
+    "--st-toggle-thumb": "switch-thumb", "--st-focus": "focus",
+  };
+
+  // Обход штатных !important из app.css (строки 443, 478-479, 487-489, 507).
+  const CSS_FORCES = [
+    [".st-code", "background", "var(--st-code-bg)"],
+    [".st-code", "border-color", "var(--st-line)"],
+    [".st-code__head", "background", "var(--st-surface-2)"],
+    [".st-code__head", "border-color", "var(--st-line)"],
+    [".st-code pre", "color", "var(--st-code-ink)"],
+  ];
+
+  // Явные объединения: одно значение правит несколькими местами интерфейса.
+  // После 8.2 фона пузыря пользователя и текста text-3 в списке нет: у них свои переменные.
+  const CSS_MERGES = [
+    { tokens: ["link", "accent-text"], variable: "--st-accent-text", primary: "link", why: "одна переменная на ссылки и служебный текст" },
+    { tokens: ["line", "msg-asst-line", "code-line"], variable: "--st-line", primary: "line", why: "общие границы, граница ответа и граница кода" },
+    { tokens: ["text-1", "h3", "h4"], variable: "--st-ink", primary: "text-1", why: "заголовки H3 и H4 в пузырях окрашены основным текстом (app.css:33-34)" },
+    { tokens: ["surface", "msg-asst-bg"], variable: "--st-surface", primary: "surface", why: "фон ответа и обычные поверхности — одна переменная" },
+    { tokens: ["btn-ink", "accent-ink"], variable: "--st-btn-ink / --st-accent-ink", primary: "btn-ink", why: "текст цветных кнопок и текст на акцентной заливке — две разные переменные" },
+  ];
+
+  // Подсказка режима: тёмная палитра, если фон темнее порога и текст светлее фона.
+  const suggestMode = (p) => (L(p.bg) < 0.5 && L(p["text-1"]) > L(p.bg) ? "dark" : "light");
+
+  // Сборка custom-theme.css. Значения пишутся только для выбранного режима (вариант D),
+  // второй режим остаётся штатным. mode берётся из аргумента, не пересчитывается.
+  function buildThemeCss(pal, mode, meta) {
+    const m = mode === "light" ? "light" : "dark";
+    const scope = `html[data-theme="${m}"]`;
+    const report = { full: 0, partial: 0, none: 0, applied: [], skipped: [], merges: [], missing: [] };
+    for (const [tok, def] of Object.entries(CSS_MAP)) {
+      report[def.status]++;
+      if (def.status === "none") report.skipped.push(tok); else report.applied.push(tok);
+    }
+    // значение переменной берёт на себя только главный токен пары, остальные — объединение
+    const vars = [];
+    for (const v of Object.values(CSS_MAP).flatMap((d) => d.var)) {
+      if (vars.some((x) => x.startsWith(`  ${v}:`))) continue;
+      const owner = CSS_PRIMARY[v] || Object.keys(CSS_MAP).find((t) => CSS_MAP[t].var.includes(v));
+      if (!pal[owner]) { report.missing.push(owner); continue; }   // палитра старше 8.2: роль не трогаем
+      vars.push(`  ${v}:${pal[owner]};`.padEnd(34) + `/* ${owner} */`);
+    }
+    for (const mg of CSS_MERGES) {
+      const diff = mg.tokens.filter((t) => pal[t] !== undefined)
+        .map((t) => ({ t, c: pal[t] })).filter((x) => x.c !== pal[mg.primary]);
+      report.merges.push({ ...mg, differs: diff.map((x) => `${x.t} ${x.c} ≠ ${mg.primary} ${pal[mg.primary]}`) });
+    }
+    const forces = CSS_FORCES.map(([sel, prop, val]) => `${scope} ${sel}{ ${prop}:${val} !important; }`);
+    if (m === "light") {
+      forces.push(`${scope} .st-msg--assistant .st-bubble{ background:var(--st-surface); border-color:var(--st-line); }`);
+    }
+    const css = [
+      "/* Strawberry custom theme",
+      `   name: «${(meta && meta.name) || "без имени"}»   created: ${(meta && meta.created) || ""}   mode: ${m}`,
+      `   полностью поддерживается: ${report.full} · частично: ${report.partial} · не применяется: ${report.none}`,
+      `   не поддерживаются: ${report.skipped.join(", ")}`,
+      ...(report.missing.length ? [`   в палитре нет значений (старая палитра), роли не тронуты: ${report.missing.join(", ")}`] : []),
+      "   объединения (один цвет влияет на несколько мест интерфейса):",
+      ...CSS_MERGES.map((x) => `     - ${x.tokens.join(" = ")} → ${x.variable}; значение берёт ${x.primary}: ${x.why}`),
+      `   второй режим (${m === "dark" ? "light" : "dark"}) остаётся штатным: переключатель темы сохраняется.`,
+      "   Файл самостоятельный: заменой этого файла меняется тема, tokens.css и app.css не правятся. */",
+      `${scope}{`,
+      ...vars,
+      `  color-scheme:${m};`,
+      "}",
+      ...forces,
+      "",
+    ].join("\n");
+    return { css, report, scope, mode: m };
+  }
+
+  const api = {
+    norm, hexToRgb, rgbToHex, L, lum, ratio, satOf, hexToHsl, hslToHex, adjust,
+    setLightness, setSaturation, setHue, isDark,
+    TOKENS, TOKEN_GROUPS, TOKEN_LABEL, TOKEN_DEFAULTS, normalizePalette, WCAG_PAIRS, IOL_LIMITS, evaluate,
+    CSS_MAP, CSS_MERGES, suggestMode, buildThemeCss,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.LAB_CORE = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// Единый реестр связей для редактора палитр (этап 4).
+// «Элемент образца -> цветовые токены -> проверки WCAG -> эвристики IOL».
+// Единственный источник правды: и образец, и список токенов, и обе таблицы берут
+// связи отсюда, а не дублируют их в своих обработчиках.
+// Работает в браузере (window.LAB_LINKS) и в Node (require) — для тестов.
+(function (root) {
+  "use strict";
+  const C = (typeof module !== "undefined" && module.exports) ? require("./lab_core.js") : root.LAB_CORE;
+
+  // ---- элементы образца интерфейса ----------------------------------------
+  // sel — CSS внутри контейнера образца (.stack); token'ы — только те цвета,
+  // которые реально этот элемент используют. Элементов без токенов здесь нет:
+  // всё, что нельзя покрасить, помечено в UNLINKED и в образце не кликается.
+  const ELEMENTS = [
+    { id: "bg", label: "Фон окна (пустое пространство)", sel: ".stack", tokens: ["bg"] },
+    { id: "user-bubble", label: "Пузырь вопроса пользователя", sel: ".msg.user .bubble",
+      tokens: ["msg-user-bg", "msg-user-ink"] },
+    { id: "asst-bubble", label: "Фон ответа модели (карточка)", sel: ".msg.asst > .bubble",
+      tokens: ["msg-asst-bg", "msg-asst-line"] },
+    { id: "asst-text", label: "Основной текст ответа", sel: ".msg.asst .bubble > p",
+      tokens: ["text-1", "msg-asst-bg"] },
+    { id: "meta", label: "Подписи под сообщениями (дата, токены)", sel: ".msg > .meta-line",
+      tokens: ["text-2", "bg"] },
+    { id: "h2", label: "Заголовок H2", sel: ".msg.asst .bubble > h2", tokens: ["h2", "msg-asst-bg"] },
+    { id: "h3", label: "Заголовок H3", sel: ".msg.asst .bubble > h3", tokens: ["h3", "msg-asst-bg"] },
+    { id: "h4", label: "Заголовок H4", sel: ".msg.asst .bubble > h4", tokens: ["h4", "msg-asst-bg"] },
+    { id: "link", label: "Ссылки в тексте", sel: ".msg.asst .bubble a",
+      tokens: ["link", "link-hover", "msg-asst-bg"] },
+    { id: "inline-code", label: "Строчный код в тексте", sel: ".msg.asst .bubble code.inline",
+      tokens: ["text-1", "surface-2", "line-soft"] },
+    { id: "mark", label: "Подсветка найденного слова", sel: ".msg.asst .bubble mark:not(.hot)",
+      tokens: ["mark", "mark-ink"] },
+    { id: "mark-hot", label: "Текущее совпадение поиска", sel: ".msg.asst .bubble mark.hot",
+      tokens: ["mark-active", "mark-ink"] },
+    { id: "quote", label: "Цитата (вторичный текст)", sel: ".msg.asst .bubble blockquote",
+      tokens: ["text-2", "line"] },
+    { id: "table", label: "Таблица в ответе", sel: ".msg.asst .bubble table",
+      tokens: ["line", "text-2", "text-1"] },
+    { id: "code", label: "Блок кода", sel: ".msg.asst .bubble .code",
+      tokens: ["code-bg", "code-ink", "code-line", "surface"] },
+    { id: "badge-ok", label: "Бейдж «готово»", sel: ".bg.ok", tokens: ["accent-text", "accent-tint"] },
+    { id: "badge-plain", label: "Бейдж без статуса", sel: ".bg:not(.ok):not(.warn):not(.err)",
+      tokens: ["surface-2", "text-2", "line"] },
+    { id: "badge-warn", label: "Бейдж «внимание»", sel: ".bg.warn", tokens: ["warn", "surface-2"] },
+    { id: "badge-err", label: "Бейдж «ошибка»", sel: ".bg.err", tokens: ["danger", "surface-2"] },
+    { id: "btn-primary", label: "Основная кнопка", sel: ".pb.primary", tokens: ["btn-green", "accent-ink"] },
+    { id: "btn-blue", label: "Синяя кнопка", sel: ".pb.blue", tokens: ["btn-blue", "accent-ink"] },
+    { id: "btn-red", label: "Красная кнопка", sel: ".pb.red", tokens: ["btn-red", "accent-ink"] },
+    { id: "btn-icon", label: "Кнопка-иконка", sel: ".pb.icon", tokens: ["text-2", "line"] },
+    { id: "switch", label: "Переключатель", sel: ".sw",
+      tokens: ["btn-green", "accent-ink", "line", "surface"] },
+    { id: "chip", label: "Чип вложения", sel: ".chip",
+      tokens: ["accent-tint", "accent-text", "line-soft"] },
+    { id: "field", label: "Поле ввода", sel: ".field input",
+      tokens: ["surface", "text-1", "line", "link"] },
+    { id: "head", label: "Шапка окна (панель)", sel: ".head",
+      tokens: ["surface", "h3", "text-2", "line"] },
+  ];
+
+  // Что в образце покрасить нельзя — выбор таких точек не имитируем.
+  const UNLINKED = [
+    "Радиусы, отступы, размеры шрифта и иконки — не цвета, к токенам не привязаны.",
+    "Токены surface-3, sel, text-3, info, accent, accent-hover в этом образце не показаны: " +
+    "их можно править только вручную в списке слева.",
+  ];
+
+  const byId = Object.fromEntries(ELEMENTS.map((e) => [e.id, e]));
+
+  // ---- производные связи (считаются один раз, нигде не дублируются) -------
+  const elementsOfToken = {};
+  for (const e of ELEMENTS) for (const t of e.tokens) (elementsOfToken[t] = elementsOfToken[t] || []).push(e.id);
+
+  const checksOfToken = {};
+  const checkByKey = {};
+  const pushCheck = (tok, kind, key, name, toks) => {
+    const rec = { kind, key, name, tokens: toks };
+    checkByKey[key] = rec;
+    (checksOfToken[tok] = checksOfToken[tok] || []).push(rec);
+  };
+  for (const [fg, bg, name, min] of C.WCAG_PAIRS) {
+    const key = "w:" + fg + "/" + bg;
+    for (const t of [fg, bg]) pushCheck(t, "wcag", key, name, [fg, bg]);
+  }
+  // эвристики берём из evaluate(): там уже указаны участвующие токены
+  const sample = C.evaluate(Object.fromEntries(C.TOKENS.map(([k]) => [k, "#808080"])));
+  for (const x of sample.iol) for (const t of x.tokens) pushCheck(t, "iol", "i:" + x.name, x.name, x.tokens);
+
+  function tokensOfElement(id) { return (byId[id] ? byId[id].tokens : []).slice(); }
+
+  // какие элементы подсветить, когда выбран токен (пусто = связи нет, не выдумываем)
+  function elementsForToken(tok) { return (elementsOfToken[tok] || []).slice(); }
+
+  function tokensOfElements(ids) {
+    const out = [];
+    for (const id of ids) for (const t of tokensOfElement(id)) if (!out.includes(t)) out.push(t);
+    return out;
+  }
+
+  function checksForTokens(tokens) {
+    const out = [];
+    for (const t of tokens) for (const c of (checksOfToken[t] || []))
+      if (!out.some((x) => x.key === c.key)) out.push(c);
+    return out;
+  }
+
+  // понятные названия: токен -> где он виден на образце (может быть несколько мест)
+  function whereUsed(tok) { return elementsForToken(tok).map((id) => byId[id].label); }
+
+  const api = {
+    ELEMENTS, UNLINKED, byId, checkByKey,
+    tokensOfElement, elementsForToken, tokensOfElements, checksForTokens, whereUsed,
+    elementsOfToken, checksOfToken,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.LAB_LINKS = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function (r) { const LAB_PALETTES = [
+ {
+  "id": "graphite",
+  "label": "A. Graphite",
+  "desc": "Холодный графит, нейтрально-серый текст, зелёный владельца только как заполнение",
+  "group": "base",
+  "base": null,
+  "tokens": {
+   "bg": "#1b1e21",
+   "surface": "#22262a",
+   "surface-2": "#282d31",
+   "surface-3": "#2f353a",
+   "line": "#3a4148",
+   "line-soft": "#2e343a",
+   "text-1": "#d6d9dd",
+   "text-2": "#9ea4ab",
+   "text-3": "#f0f2f4",
+   "accent": "#006400",
+   "accent-hover": "#00792f",
+   "accent-ink": "#f2f5f2",
+   "accent-text": "#6fae6f",
+   "accent-tint": "#24352a",
+   "link": "#7fa8cf",
+   "link-hover": "#a3c4e2",
+   "btn-green": "#006400",
+   "btn-blue": "#2f3a6b",
+   "btn-red": "#a52a2a",
+   "msg-user-bg": "#0f4a26",
+   "msg-user-ink": "#e4eae4",
+   "msg-asst-bg": "#22262a",
+   "msg-asst-line": "#3a4148",
+   "info": "#5aa2d8",
+   "warn": "#c99a3f",
+   "danger": "#cf6b6b",
+   "code-bg": "#14171a",
+   "code-ink": "#cfd3d8",
+   "code-line": "#2e343a",
+   "mark": "#6b5a1e",
+   "mark-ink": "#f2efdf",
+   "mark-active": "#8a6f22",
+   "sel": "#2c4258"
+  }
+ },
+ {
+  "id": "warm-charcoal",
+  "label": "B. Warm Charcoal",
+  "desc": "Тёплый уголь с коричневым подтоном, мягкий контраст, оливково-зелёный акцент",
+  "group": "base",
+  "base": null,
+  "tokens": {
+   "bg": "#1d1a17",
+   "surface": "#24201c",
+   "surface-2": "#2b2621",
+   "surface-3": "#332d26",
+   "line": "#443c33",
+   "line-soft": "#332d27",
+   "text-1": "#d9d1c6",
+   "text-2": "#a2988b",
+   "text-3": "#f0e9df",
+   "accent": "#3f6b2f",
+   "accent-hover": "#4f7f3b",
+   "accent-ink": "#f3f2ec",
+   "accent-text": "#9dc07f",
+   "accent-tint": "#2f3527",
+   "link": "#c79a5e",
+   "link-hover": "#ddb47c",
+   "btn-green": "#3f6b2f",
+   "btn-blue": "#5a4a6b",
+   "btn-red": "#a84a35",
+   "msg-user-bg": "#4a3a28",
+   "msg-user-ink": "#eee5d8",
+   "msg-asst-bg": "#24201c",
+   "msg-asst-line": "#443c33",
+   "info": "#7fa9c4",
+   "warn": "#d0a05a",
+   "danger": "#d08069",
+   "code-bg": "#171410",
+   "code-ink": "#d8cfc2",
+   "code-line": "#332d27",
+   "mark": "#6d5a2a",
+   "mark-ink": "#f4eeda",
+   "mark-active": "#8c7333",
+   "sel": "#3d3326"
+  }
+ },
+ {
+  "id": "soft-slate",
+  "label": "C. Soft Slate",
+  "desc": "Серо-синяя палитра, спокойные поверхности, нейтральная типографика",
+  "group": "base",
+  "base": null,
+  "tokens": {
+   "bg": "#1a2027",
+   "surface": "#212934",
+   "surface-2": "#28323e",
+   "surface-3": "#2f3a48",
+   "line": "#3c4a5a",
+   "line-soft": "#2f3a46",
+   "text-1": "#d2dae2",
+   "text-2": "#95a2b0",
+   "text-3": "#e9eff6",
+   "accent": "#1f6f5c",
+   "accent-hover": "#288a72",
+   "accent-ink": "#eef5f2",
+   "accent-text": "#7fbfa8",
+   "accent-tint": "#243a37",
+   "link": "#7aa7d9",
+   "link-hover": "#9dc0e8",
+   "btn-green": "#1f6f5c",
+   "btn-blue": "#33507f",
+   "btn-red": "#a8433f",
+   "msg-user-bg": "#1f4a52",
+   "msg-user-ink": "#e2ecee",
+   "msg-asst-bg": "#212934",
+   "msg-asst-line": "#3c4a5a",
+   "info": "#63a4d8",
+   "warn": "#c9a04a",
+   "danger": "#cd6f6a",
+   "code-bg": "#141a21",
+   "code-ink": "#cdd5de",
+   "code-line": "#2f3a46",
+   "mark": "#5e5a2e",
+   "mark-ink": "#f0efdd",
+   "mark-active": "#7a7436",
+   "sel": "#2e4258"
+  }
+ },
+ {
+  "id": "deep-muted",
+  "label": "D. Deep Muted",
+  "desc": "Очень приглушённая тема, пониженная яркость текста, почти нет цветных участков",
+  "group": "base",
+  "base": null,
+  "tokens": {
+   "bg": "#121415",
+   "surface": "#171a1b",
+   "surface-2": "#1d2021",
+   "surface-3": "#232627",
+   "line": "#2c3133",
+   "line-soft": "#212425",
+   "text-1": "#b8bcbe",
+   "text-2": "#7e848a",
+   "text-3": "#d4d7d8",
+   "accent": "#2e5c3a",
+   "accent-hover": "#3a6f47",
+   "accent-ink": "#e6eae6",
+   "accent-text": "#87a891",
+   "accent-tint": "#1e2a21",
+   "link": "#708ea6",
+   "link-hover": "#8fabc2",
+   "btn-green": "#2e5c3a",
+   "btn-blue": "#39405c",
+   "btn-red": "#8c3f3a",
+   "msg-user-bg": "#23331f",
+   "msg-user-ink": "#d8ded6",
+   "msg-asst-bg": "#171a1b",
+   "msg-asst-line": "#2c3133",
+   "info": "#5f89a8",
+   "warn": "#a8894a",
+   "danger": "#b46a63",
+   "code-bg": "#0f1112",
+   "code-ink": "#b4b9bb",
+   "code-line": "#212425",
+   "mark": "#4f4626",
+   "mark-ink": "#e4e2d4",
+   "mark-active": "#65592d",
+   "sel": "#26323d"
+  }
+ },
+ {
+  "id": "paper",
+  "label": "E. Paper (светлая, бонус)",
+  "desc": "Не белая бумажная тема: слепящий белый убран, зелёный владельца читается 5.9:1",
+  "group": "base",
+  "base": null,
+  "tokens": {
+   "bg": "#f2f0ec",
+   "surface": "#faf9f6",
+   "surface-2": "#ebe9e3",
+   "surface-3": "#e2dfd8",
+   "line": "#d3cec5",
+   "line-soft": "#e0dcd4",
+   "text-1": "#35332f",
+   "text-2": "#6d685f",
+   "text-3": "#2b2a27",
+   "accent": "#006400",
+   "accent-hover": "#00481f",
+   "accent-ink": "#f7f8f6",
+   "accent-text": "#0a5d2a",
+   "accent-tint": "#e2ece2",
+   "link": "#0a5d8f",
+   "link-hover": "#074a73",
+   "btn-green": "#006400",
+   "btn-blue": "#2f3a6b",
+   "btn-red": "#9c2b22",
+   "msg-user-bg": "#006400",
+   "msg-user-ink": "#f4f6f3",
+   "msg-asst-bg": "#faf9f6",
+   "msg-asst-line": "#d3cec5",
+   "info": "#1668a8",
+   "warn": "#8a6410",
+   "danger": "#9c2b22",
+   "code-bg": "#22262a",
+   "code-ink": "#d6d9dd",
+   "code-line": "#d3cec5",
+   "mark": "#f2e08a",
+   "mark-ink": "#2c2b28",
+   "mark-active": "#e3c65a",
+   "sel": "#cfe0ee"
+  }
+ },
+ {
+  "id": "graphite-c1",
+  "label": "A1 · Graphite + дымчато-голубые заголовки",
+  "desc": "приглушённый серый текст, заголовки холодные голубовато-серые",
+  "group": "iol",
+  "base": "graphite",
+  "tokens": {
+   "bg": "#1b1e21",
+   "surface": "#22262a",
+   "surface-2": "#282d31",
+   "surface-3": "#2f353a",
+   "line": "#3a4148",
+   "line-soft": "#2e343a",
+   "text-1": "#a9aeb3",
+   "text-2": "#909699",
+   "text-3": "#b9bec3",
+   "h2": "#9fb6c6",
+   "h3": "#96aab8",
+   "h4": "#8fa1ac",
+   "accent": "#006400",
+   "accent-hover": "#00792f",
+   "accent-ink": "#dfe4df",
+   "accent-text": "#84b084",
+   "accent-tint": "#24352a",
+   "link": "#8aa6bd",
+   "link-hover": "#a1b8cb",
+   "btn-green": "#006400",
+   "btn-blue": "#39415f",
+   "btn-red": "#96443f",
+   "msg-user-bg": "#0f4a26",
+   "msg-user-ink": "#d5dcd5",
+   "msg-asst-bg": "#22262a",
+   "msg-asst-line": "#3a4148",
+   "info": "#6d95b8",
+   "warn": "#b59b62",
+   "danger": "#c88680",
+   "code-bg": "#14171a",
+   "code-ink": "#a9aeb3",
+   "code-line": "#2e343a",
+   "mark": "#5d5020",
+   "mark-ink": "#e6e3d5",
+   "mark-active": "#6f5c21",
+   "sel": "#2c4258"
+  }
+ },
+ {
+  "id": "graphite-c2",
+  "label": "A2 · Graphite + серо-зелёные заголовки",
+  "desc": "тот же текст, заголовки уходят в зелёно-серый undertone",
+  "group": "iol",
+  "base": "graphite",
+  "tokens": {
+   "bg": "#1b1e21",
+   "surface": "#22262a",
+   "surface-2": "#282d31",
+   "surface-3": "#2f353a",
+   "line": "#3a4148",
+   "line-soft": "#2e343a",
+   "text-1": "#a9aeb3",
+   "text-2": "#909699",
+   "text-3": "#b9bec3",
+   "h2": "#9fbba9",
+   "h3": "#96ae9d",
+   "h4": "#8fa393",
+   "accent": "#006400",
+   "accent-hover": "#00792f",
+   "accent-ink": "#dfe4df",
+   "accent-text": "#84b084",
+   "accent-tint": "#24352a",
+   "link": "#8aa6bd",
+   "link-hover": "#a1b8cb",
+   "btn-green": "#006400",
+   "btn-blue": "#39415f",
+   "btn-red": "#96443f",
+   "msg-user-bg": "#0f4a26",
+   "msg-user-ink": "#d5dcd5",
+   "msg-asst-bg": "#22262a",
+   "msg-asst-line": "#3a4148",
+   "info": "#6d95b8",
+   "warn": "#b59b62",
+   "danger": "#c88680",
+   "code-bg": "#14171a",
+   "code-ink": "#a9aeb3",
+   "code-line": "#2e343a",
+   "mark": "#5d5020",
+   "mark-ink": "#e6e3d5",
+   "mark-active": "#6f5c21",
+   "sel": "#2c4258"
+  }
+ },
+ {
+  "id": "graphite-c3",
+  "label": "A3 · Graphite + серо-бежевые заголовки",
+  "desc": "заголовки тёплые серо-бежевые: мягче всего режет переход от холодного текста",
+  "group": "iol",
+  "base": "graphite",
+  "tokens": {
+   "bg": "#1b1e21",
+   "surface": "#22262a",
+   "surface-2": "#282d31",
+   "surface-3": "#2f353a",
+   "line": "#3a4148",
+   "line-soft": "#2e343a",
+   "text-1": "#a9aeb3",
+   "text-2": "#909699",
+   "text-3": "#b9bec3",
+   "h2": "#bcb2a2",
+   "h3": "#b0a798",
+   "h4": "#a69e90",
+   "accent": "#006400",
+   "accent-hover": "#00792f",
+   "accent-ink": "#dfe4df",
+   "accent-text": "#84b084",
+   "accent-tint": "#24352a",
+   "link": "#9c9584",
+   "link-hover": "#b0a894",
+   "btn-green": "#006400",
+   "btn-blue": "#39415f",
+   "btn-red": "#96443f",
+   "msg-user-bg": "#0f4a26",
+   "msg-user-ink": "#d5dcd5",
+   "msg-asst-bg": "#22262a",
+   "msg-asst-line": "#3a4148",
+   "info": "#6d95b8",
+   "warn": "#b59b62",
+   "danger": "#c88680",
+   "code-bg": "#14171a",
+   "code-ink": "#a9aeb3",
+   "code-line": "#2e343a",
+   "mark": "#5d5020",
+   "mark-ink": "#e6e3d5",
+   "mark-active": "#6f5c21",
+   "sel": "#2c4258"
+  }
+ },
+ {
+  "id": "warm-charcoal-c1",
+  "label": "B1 · Warm Charcoal + дымчато-голубые",
+  "desc": "тёплый уголь, текст темнее, заголовки нейтрально-сероватые",
+  "group": "iol",
+  "base": "warm-charcoal",
+  "tokens": {
+   "bg": "#1d1a17",
+   "surface": "#24201c",
+   "surface-2": "#2b2621",
+   "surface-3": "#332d26",
+   "line": "#443c33",
+   "line-soft": "#332d27",
+   "text-1": "#b0a99f",
+   "text-2": "#988f82",
+   "text-3": "#beb7ad",
+   "h2": "#a9b4bd",
+   "h3": "#a0aab2",
+   "h4": "#98a1a8",
+   "accent": "#3f6b2f",
+   "accent-hover": "#4f7f3b",
+   "accent-ink": "#e4e2da",
+   "accent-text": "#a3bd94",
+   "accent-tint": "#2f3527",
+   "link": "#ab9372",
+   "link-hover": "#c0a987",
+   "btn-green": "#3f6b2f",
+   "btn-blue": "#574a5f",
+   "btn-red": "#96503f",
+   "msg-user-bg": "#4a3a28",
+   "msg-user-ink": "#ddd4c8",
+   "msg-asst-bg": "#24201c",
+   "msg-asst-line": "#443c33",
+   "info": "#7f9fb5",
+   "warn": "#c2a06a",
+   "danger": "#c58875",
+   "code-bg": "#171410",
+   "code-ink": "#b6afa5",
+   "code-line": "#332d27",
+   "mark": "#5f4f28",
+   "mark-ink": "#e8e2d2",
+   "mark-active": "#715d2c",
+   "sel": "#3d3326"
+  }
+ },
+ {
+  "id": "warm-charcoal-c2",
+  "label": "B2 · Warm Charcoal + серо-зелёные",
+  "desc": "оливковые заголовки на тёплом угле, самый низкий цветовой контраст",
+  "group": "iol",
+  "base": "warm-charcoal",
+  "tokens": {
+   "bg": "#1d1a17",
+   "surface": "#24201c",
+   "surface-2": "#2b2621",
+   "surface-3": "#332d26",
+   "line": "#443c33",
+   "line-soft": "#332d27",
+   "text-1": "#b0a99f",
+   "text-2": "#988f82",
+   "text-3": "#beb7ad",
+   "h2": "#a8bda4",
+   "h3": "#9fb29c",
+   "h4": "#97a894",
+   "accent": "#3f6b2f",
+   "accent-hover": "#4f7f3b",
+   "accent-ink": "#e4e2da",
+   "accent-text": "#a3bd94",
+   "accent-tint": "#2f3527",
+   "link": "#ab9372",
+   "link-hover": "#c0a987",
+   "btn-green": "#3f6b2f",
+   "btn-blue": "#574a5f",
+   "btn-red": "#96503f",
+   "msg-user-bg": "#4a3a28",
+   "msg-user-ink": "#ddd4c8",
+   "msg-asst-bg": "#24201c",
+   "msg-asst-line": "#443c33",
+   "info": "#7f9fb5",
+   "warn": "#c2a06a",
+   "danger": "#c58875",
+   "code-bg": "#171410",
+   "code-ink": "#b6afa5",
+   "code-line": "#332d27",
+   "mark": "#5f4f28",
+   "mark-ink": "#e8e2d2",
+   "mark-active": "#715d2c",
+   "sel": "#3d3326"
+  }
+ },
+ {
+  "id": "warm-charcoal-c3",
+  "label": "B3 · Warm Charcoal + серо-бежевые",
+  "desc": "тон в тон тексту: заголовки различаются только размером и теплотой",
+  "group": "iol",
+  "base": "warm-charcoal",
+  "tokens": {
+   "bg": "#1d1a17",
+   "surface": "#24201c",
+   "surface-2": "#2b2621",
+   "surface-3": "#332d26",
+   "line": "#443c33",
+   "line-soft": "#332d27",
+   "text-1": "#b0a99f",
+   "text-2": "#988f82",
+   "text-3": "#beb7ad",
+   "h2": "#c6b9a3",
+   "h3": "#b9ada0",
+   "h4": "#afa494",
+   "accent": "#3f6b2f",
+   "accent-hover": "#4f7f3b",
+   "accent-ink": "#e4e2da",
+   "accent-text": "#a3bd94",
+   "accent-tint": "#2f3527",
+   "link": "#ab9372",
+   "link-hover": "#c0a987",
+   "btn-green": "#3f6b2f",
+   "btn-blue": "#574a5f",
+   "btn-red": "#96503f",
+   "msg-user-bg": "#4a3a28",
+   "msg-user-ink": "#ddd4c8",
+   "msg-asst-bg": "#24201c",
+   "msg-asst-line": "#443c33",
+   "info": "#7f9fb5",
+   "warn": "#c2a06a",
+   "danger": "#c58875",
+   "code-bg": "#171410",
+   "code-ink": "#b6afa5",
+   "code-line": "#332d27",
+   "mark": "#5f4f28",
+   "mark-ink": "#e8e2d2",
+   "mark-active": "#715d2c",
+   "sel": "#3d3326"
+  }
+ },
+ {
+  "id": "soft-slate-c1",
+  "label": "C1 · Soft Slate + дымчато-голубые",
+  "desc": "серо-синяя база, приглушённый текст, холодные заголовки",
+  "group": "iol",
+  "base": "soft-slate",
+  "tokens": {
+   "bg": "#1a2027",
+   "surface": "#212934",
+   "surface-2": "#28323e",
+   "surface-3": "#2f3a48",
+   "line": "#3c4a5a",
+   "line-soft": "#2f3a46",
+   "text-1": "#a2adb7",
+   "text-2": "#919ca7",
+   "text-3": "#b5bfc8",
+   "h2": "#9ab6cd",
+   "h3": "#93aabd",
+   "h4": "#8ca0af",
+   "accent": "#1f6f5c",
+   "accent-hover": "#288a72",
+   "accent-ink": "#dde6e3",
+   "accent-text": "#8fb9a2",
+   "accent-tint": "#243a37",
+   "link": "#7fa3c4",
+   "link-hover": "#96b5d2",
+   "btn-green": "#1f6f5c",
+   "btn-blue": "#3a4a6b",
+   "btn-red": "#95453f",
+   "msg-user-bg": "#1f4a52",
+   "msg-user-ink": "#d3dcde",
+   "msg-asst-bg": "#212934",
+   "msg-asst-line": "#3c4a5a",
+   "info": "#6b93bb",
+   "warn": "#bda05f",
+   "danger": "#cd8a87",
+   "code-bg": "#141a21",
+   "code-ink": "#a7b0b9",
+   "code-line": "#2f3a46",
+   "mark": "#534f2c",
+   "mark-ink": "#e3e2d6",
+   "mark-active": "#635e30",
+   "sel": "#2e4258"
+  }
+ },
+ {
+  "id": "soft-slate-c2",
+  "label": "C2 · Soft Slate + серо-зелёные",
+  "desc": "заголовки в тон акценту: зелёно-серые, без голубизны",
+  "group": "iol",
+  "base": "soft-slate",
+  "tokens": {
+   "bg": "#1a2027",
+   "surface": "#212934",
+   "surface-2": "#28323e",
+   "surface-3": "#2f3a48",
+   "line": "#3c4a5a",
+   "line-soft": "#2f3a46",
+   "text-1": "#a2adb7",
+   "text-2": "#919ca7",
+   "text-3": "#b5bfc8",
+   "h2": "#9abaa6",
+   "h3": "#93ae9e",
+   "h4": "#8ba294",
+   "accent": "#1f6f5c",
+   "accent-hover": "#288a72",
+   "accent-ink": "#dde6e3",
+   "accent-text": "#8fb9a2",
+   "accent-tint": "#243a37",
+   "link": "#7fa3c4",
+   "link-hover": "#96b5d2",
+   "btn-green": "#1f6f5c",
+   "btn-blue": "#3a4a6b",
+   "btn-red": "#95453f",
+   "msg-user-bg": "#1f4a52",
+   "msg-user-ink": "#d3dcde",
+   "msg-asst-bg": "#212934",
+   "msg-asst-line": "#3c4a5a",
+   "info": "#6b93bb",
+   "warn": "#bda05f",
+   "danger": "#cd8a87",
+   "code-bg": "#141a21",
+   "code-ink": "#a7b0b9",
+   "code-line": "#2f3a46",
+   "mark": "#534f2c",
+   "mark-ink": "#e3e2d6",
+   "mark-active": "#635e30",
+   "sel": "#2e4258"
+  }
+ },
+ {
+  "id": "soft-slate-c3",
+  "label": "C3 · Soft Slate + серо-бежевые",
+  "desc": "тёплый контраст к холодной базе: заголовки единственное тёплое пятно",
+  "group": "iol",
+  "base": "soft-slate",
+  "tokens": {
+   "bg": "#1a2027",
+   "surface": "#212934",
+   "surface-2": "#28323e",
+   "surface-3": "#2f3a48",
+   "line": "#3c4a5a",
+   "line-soft": "#2f3a46",
+   "text-1": "#a2adb7",
+   "text-2": "#919ca7",
+   "text-3": "#b5bfc8",
+   "h2": "#b7b0a2",
+   "h3": "#ada69a",
+   "h4": "#a49e93",
+   "accent": "#1f6f5c",
+   "accent-hover": "#288a72",
+   "accent-ink": "#dde6e3",
+   "accent-text": "#8fb9a2",
+   "accent-tint": "#243a37",
+   "link": "#7fa3c4",
+   "link-hover": "#96b5d2",
+   "btn-green": "#1f6f5c",
+   "btn-blue": "#3a4a6b",
+   "btn-red": "#95453f",
+   "msg-user-bg": "#1f4a52",
+   "msg-user-ink": "#d3dcde",
+   "msg-asst-bg": "#212934",
+   "msg-asst-line": "#3c4a5a",
+   "info": "#6b93bb",
+   "warn": "#bda05f",
+   "danger": "#cd8a87",
+   "code-bg": "#141a21",
+   "code-ink": "#a7b0b9",
+   "code-line": "#2f3a46",
+   "mark": "#534f2c",
+   "mark-ink": "#e3e2d6",
+   "mark-active": "#635e30",
+   "sel": "#2e4258"
+  }
+ },
+ {
+  "id": "deep-muted-c1",
+  "label": "D1 · Deep Muted + дымчато-голубые",
+  "desc": "самая тёмная база, текст 5–6:1, заголовки едва светлее текста",
+  "group": "iol",
+  "base": "deep-muted",
+  "tokens": {
+   "bg": "#121415",
+   "surface": "#171a1b",
+   "surface-2": "#1d2021",
+   "surface-3": "#232627",
+   "line": "#2c3133",
+   "line-soft": "#212425",
+   "text-1": "#9ba0a2",
+   "text-2": "#898f94",
+   "text-3": "#a8adaf",
+   "h2": "#93a7b5",
+   "h3": "#8c9faa",
+   "h4": "#85959f",
+   "accent": "#2e5c3a",
+   "accent-hover": "#3a6f47",
+   "accent-ink": "#dde2dd",
+   "accent-text": "#8bb094",
+   "accent-tint": "#1e2a21",
+   "link": "#6f8ca3",
+   "link-hover": "#84a0b6",
+   "btn-green": "#2e5c3a",
+   "btn-blue": "#3b4156",
+   "btn-red": "#7f3f3a",
+   "msg-user-bg": "#23331f",
+   "msg-user-ink": "#c8cec7",
+   "msg-asst-bg": "#171a1b",
+   "msg-asst-line": "#2c3133",
+   "info": "#5f83a0",
+   "warn": "#b39a63",
+   "danger": "#bd7d77",
+   "code-bg": "#0f1112",
+   "code-ink": "#a3a8aa",
+   "code-line": "#212425",
+   "mark": "#453e23",
+   "mark-ink": "#dad8cc",
+   "mark-active": "#574d29",
+   "sel": "#26323d"
+  }
+ },
+ {
+  "id": "deep-muted-c2",
+  "label": "D2 · Deep Muted + серо-зелёные",
+  "desc": "почти монохром: ни одного насыщенного цвета на экране",
+  "group": "iol",
+  "base": "deep-muted",
+  "tokens": {
+   "bg": "#121415",
+   "surface": "#171a1b",
+   "surface-2": "#1d2021",
+   "surface-3": "#232627",
+   "line": "#2c3133",
+   "line-soft": "#212425",
+   "text-1": "#9ba0a2",
+   "text-2": "#898f94",
+   "text-3": "#a8adaf",
+   "h2": "#94ab9a",
+   "h3": "#8da394",
+   "h4": "#86978c",
+   "accent": "#2e5c3a",
+   "accent-hover": "#3a6f47",
+   "accent-ink": "#dde2dd",
+   "accent-text": "#8bb094",
+   "accent-tint": "#1e2a21",
+   "link": "#6f8ca3",
+   "link-hover": "#84a0b6",
+   "btn-green": "#2e5c3a",
+   "btn-blue": "#3b4156",
+   "btn-red": "#7f3f3a",
+   "msg-user-bg": "#23331f",
+   "msg-user-ink": "#c8cec7",
+   "msg-asst-bg": "#171a1b",
+   "msg-asst-line": "#2c3133",
+   "info": "#5f83a0",
+   "warn": "#b39a63",
+   "danger": "#bd7d77",
+   "code-bg": "#0f1112",
+   "code-ink": "#a3a8aa",
+   "code-line": "#212425",
+   "mark": "#453e23",
+   "mark-ink": "#dad8cc",
+   "mark-active": "#574d29",
+   "sel": "#26323d"
+  }
+ },
+ {
+  "id": "deep-muted-c3",
+  "label": "D3 · Deep Muted + серо-бежевые",
+  "desc": "минимум света плюс чуть тёплые заголовки",
+  "group": "iol",
+  "base": "deep-muted",
+  "tokens": {
+   "bg": "#121415",
+   "surface": "#171a1b",
+   "surface-2": "#1d2021",
+   "surface-3": "#232627",
+   "line": "#2c3133",
+   "line-soft": "#212425",
+   "text-1": "#9ba0a2",
+   "text-2": "#898f94",
+   "text-3": "#a8adaf",
+   "h2": "#ada698",
+   "h3": "#a59e92",
+   "h4": "#9d978c",
+   "accent": "#2e5c3a",
+   "accent-hover": "#3a6f47",
+   "accent-ink": "#dde2dd",
+   "accent-text": "#8bb094",
+   "accent-tint": "#1e2a21",
+   "link": "#6f8ca3",
+   "link-hover": "#84a0b6",
+   "btn-green": "#2e5c3a",
+   "btn-blue": "#3b4156",
+   "btn-red": "#7f3f3a",
+   "msg-user-bg": "#23331f",
+   "msg-user-ink": "#c8cec7",
+   "msg-asst-bg": "#171a1b",
+   "msg-asst-line": "#2c3133",
+   "info": "#5f83a0",
+   "warn": "#b39a63",
+   "danger": "#bd7d77",
+   "code-bg": "#0f1112",
+   "code-ink": "#a3a8aa",
+   "code-line": "#212425",
+   "mark": "#453e23",
+   "mark-ink": "#dad8cc",
+   "mark-active": "#574d29",
+   "sel": "#26323d"
+  }
+ },
+ {
+  "id": "baseline",
+  "label": "As-is: тёмная тема из web/tokens.css",
+  "desc": "снимок текущего приложения — для честного сравнения",
+  "group": "as-is",
+  "base": null,
+  "tokens": {
+   "bg": "#0e1113",
+   "surface": "#161a1d",
+   "surface-2": "#1d2226",
+   "surface-3": "#1d2226",
+   "line": "#2a3036",
+   "line-soft": "#22272c",
+   "text-1": "#eef1f3",
+   "text-2": "#8e979f",
+   "text-3": "#eef1f3",
+   "accent": "#006400",
+   "accent-hover": "#007d00",
+   "accent-ink": "#ffffff",
+   "accent-text": "#6fae6f",
+   "accent-tint": "#17301b",
+   "link": "#6fae6f",
+   "link-hover": "#6fae6f",
+   "btn-green": "#006400",
+   "btn-blue": "#282880",
+   "btn-red": "#b90000",
+   "msg-user-bg": "#006400",
+   "msg-user-ink": "#ffffff",
+   "msg-asst-bg": "#161a1d",
+   "msg-asst-line": "#2a3036",
+   "info": "#3aa9ff",
+   "warn": "#f5b53d",
+   "danger": "#e69a9a",
+   "code-bg": "#161a1d",
+   "code-ink": "#eef1f3",
+   "code-line": "#2a3036",
+   "mark": "#ff9800",
+   "mark-ink": "#000000",
+   "mark-active": "#ff9800",
+   "sel": "#282880"
+  }
+ }
+]; if (typeof module !== "undefined" && module.exports) module.exports = LAB_PALETTES; else r.LAB_PALETTES = LAB_PALETTES; })(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+const C = window.LAB_CORE;
+const L = window.LAB_LINKS;
+const LS_VARIANTS = "strata.lab.variants";
+const LS_CURRENT = "strata.lab.current";
+const $ = (s) => document.querySelector(s);
+const cssVar = (k) => "--st-" + k;
+
+let base = null;        // оригинал выбранной палитры (никогда не меняется)
+let saved = null;       // последняя сохранённая точка отсчёта (оригинал или свой вариант)
+let pal = null;         // рабочая копия, которую правит пользователь
+let source = { id: "", label: "" };
+
+const variants = () => { try { return JSON.parse(localStorage.getItem(LS_VARIANTS) || "{}"); } catch (e) { return {}; } };
+const writeVariants = (v) => { try { localStorage.setItem(LS_VARIANTS, JSON.stringify(v)); } catch (e) {} };
+// правками считаем расхождение с последней сохранённой версией, а не только с исходной палитрой
+const changedKeys = () => Object.keys(pal).filter((k) => saved[k] !== pal[k]);
+
+function apply() {
+  const st = document.documentElement.style;
+  for (const [k, v] of Object.entries(pal)) st.setProperty(cssVar(k), v);
+  $("#themeName").textContent = source.label + (changedKeys().length ? ` · изменено токенов: ${changedKeys().length}` : " · без правок");
+}
+
+function renderEditors() {
+  const ch = new Set(changedKeys());
+  const q = ($("#tokSearch").value || "").trim().toLowerCase();
+  $("#editors").innerHTML = C.TOKEN_GROUPS.map(([group, list], gi) => {
+    const rows = list.filter(([k]) => pal[k] && (!q || (C.TOKEN_LABEL[k] + " " + k).toLowerCase().includes(q)));
+    if (!rows.length) return "";
+    const fold = collapsed.has(group) && !q;
+    return `<div class="grp clickable" data-g="${gi}" title="Свернуть или развернуть группу"><span class="caret">${fold ? "▸" : "▾"}</span>${group}</div>` +
+      rows.filter(() => !fold).map(([k, label]) => {
+      const hsl = C.hexToHsl(pal[k]);
+      return `<div class="tok${ch.has(k) ? " changed" : ""}" data-k="${k}" title="Щёлкните по названию, чтобы подсветить этот цвет на образце">
+        <div><div class="name">${label}</div><div class="hex">${k} · ${pal[k]}</div></div>
+        <div class="ctl" style="grid-column:2">
+          <input type="color" value="${pal[k]}" title="Выбор цвета Windows" aria-label="${label}">
+          <button class="rb" title="Вернуть исходное значение этого цвета" ${ch.has(k) ? "" : "disabled"}>↺</button>
+        </div>
+        <div class="ctl">
+          <span class="sl">тон</span><input type="range" class="h" min="0" max="359" step="1" value="${hsl.h.toFixed(1)}">
+          <span class="sl">нас</span><input type="range" class="s" min="0" max="100" step="1" value="${(hsl.s * 100).toFixed(1)}">
+          <span class="sl">яр</span><input type="range" class="l" min="0" max="100" step="1" value="${(hsl.l * 100).toFixed(1)}">
+        </div>
+        <div class="fine" title="Точная настройка с шагом 0,1 — для цветов выбранного элемента образца">
+          <span class="sl">тон</span><input type="number" class="nh" min="0" max="359" step="0.1" value="${hsl.h.toFixed(1)}" aria-label="тон, точное значение">
+          <span class="sl">нас</span><input type="number" class="ns" min="0" max="100" step="0.1" value="${(hsl.s * 100).toFixed(1)}" aria-label="насыщенность, точное значение">
+          <span class="sl">яр</span><input type="number" class="nl" min="0" max="100" step="0.1" value="${(hsl.l * 100).toFixed(1)}" aria-label="яркость, точное значение">
+        </div></div>`;
+    }).join("");
+  }).join("") || `<div class="mini">Ничего не найдено по «${q}».</div>`;
+
+  document.querySelectorAll("#editors .grp").forEach((g) => {
+    g.onclick = () => { const name = C.TOKEN_GROUPS[+g.dataset.g][0];
+      collapsed.has(name) ? collapsed.delete(name) : collapsed.add(name); renderEditors(); paint(); };
+  });
+  document.querySelectorAll(".tok").forEach((row) => {
+    const k = row.dataset.k;
+    const color = row.querySelector('input[type=color]');
+    const h = row.querySelector(".h"), s = row.querySelector(".s"), l = row.querySelector(".l");
+    const nh = row.querySelector(".nh"), ns = row.querySelector(".ns"), nl = row.querySelector(".nl");
+    const fromSliders = () => set(k, C.hslToHex({ h: +h.value, s: +s.value / 100, l: +l.value / 100 }), "slider");
+    const fromNumbers = () => set(k, C.hslToHex({ h: +nh.value, s: +ns.value / 100, l: +nl.value / 100 }), "number");
+    color.oninput = () => set(k, color.value, "color");
+    h.oninput = s.oninput = l.oninput = fromSliders;
+    nh.oninput = ns.oninput = nl.oninput = fromNumbers;
+    row.querySelector(".rb").onclick = () => set(k, base[k], "reset");
+    row.querySelector(".name").onclick = () => selectTokens([k], "Ручной выбор цвета «" + (C.TOKEN_LABEL[k] || k) + "»");
+  });
+  paint();
+}
+
+function set(key, value, how) {
+  if (!/^#[0-9a-f]{6}$/i.test(value)) return;
+  pal[key] = value;
+  apply();
+  renderChecks();
+  renderCurrent();
+  // перерисовываем только этот ряд, остальные цвета и их полоски не трогаем
+  const row = document.querySelector(`.tok[data-k="${key}"]`);
+  if (row) {
+    const hsl = C.hexToHsl(value);
+    row.querySelector('input[type=color]').value = value;
+    row.querySelector(".hex").textContent = `${key} · ${value}`;
+    if (how !== "slider") { row.querySelector(".h").value = hsl.h.toFixed(1); row.querySelector(".s").value = (hsl.s * 100).toFixed(1); row.querySelector(".l").value = (hsl.l * 100).toFixed(1); }
+    if (how !== "number") { row.querySelector(".nh").value = hsl.h.toFixed(1); row.querySelector(".ns").value = (hsl.s * 100).toFixed(1); row.querySelector(".nl").value = (hsl.l * 100).toFixed(1); }
+    row.classList.toggle("changed", saved[key] !== value);
+    row.querySelector(".rb").disabled = base[key] === value;
+  }
+  $("#status").textContent = `Правка «${C.TOKEN_LABEL[key] || key}» → ${value}. Пересчитано проверок: ${C.WCAG_PAIRS.length + ""} пар WCAG и ${lastCount || 0} эвристик.`;
+}
+
+// ---- этап 4: связи «элемент образца <-> токен <-> проверка» -----------------
+// Единственный источник связей — LAB_LINKS; здесь только отрисовка выделения.
+const collapsed = new Set();
+let picked = { els: [], tokens: [] };
+
+function markPreview() {
+  document.querySelectorAll(".pick").forEach((n) => n.classList.remove("pick", "sel"));
+  for (const e of L.ELEMENTS) {
+    // если в этой палитре какого-то цвета элемента нет — элемент не кликаем: связи не имитируем
+    if (!e.tokens.every((t) => pal[t])) continue;
+    document.querySelectorAll(L.byId[e.id].sel).forEach((n) => { n.classList.add("pick"); n.dataset.el = e.id; });
+  }
+  // одна однозначная рамка: только когда выбран ровно один элемент образца
+  const one = picked.prim && picked.prim.length === 1 ? picked.prim[0] : null;
+  if (one) document.querySelectorAll(L.byId[one].sel).forEach((n) => n.classList.add("pick", "sel"));
+}
+
+// прокрутка внутреннего списка: выбранные строки по центру, без прокрутки всей страницы
+function scrollEditorsToSelection() {
+  const box = $("#editors");
+  if (!box) return;
+  const rows = [...box.querySelectorAll(".tok.hilite")];
+  if (!rows.length) return;
+  const bt = box.getBoundingClientRect();
+  const top = rows[0].getBoundingClientRect().top - bt.top + box.scrollTop;
+  const bottom = rows[rows.length - 1].getBoundingClientRect().top - bt.top + box.scrollTop;
+  const blockH = bottom - top, viewH = box.clientHeight;
+  box.scrollTop = blockH >= viewH ? Math.max(0, top) : Math.max(0, top - (viewH - blockH) / 2);
+}
+
+// reposition=true — только при смене выбора, не при каждом пересчёте
+function paint(reposition) {
+  document.querySelectorAll(".tok.hilite").forEach((n) => n.classList.remove("hilite"));
+  // точные поля H/S/L — только для цветов элемента образца, выделенного рамкой
+  const exact = !!(picked.prim && picked.prim.length === 1);
+  document.querySelectorAll(".tok.exact").forEach((n) => n.classList.remove("exact"));
+  for (const k of picked.tokens) {
+    const row = document.querySelector(`.tok[data-k="${k}"]`);
+    if (row) { row.classList.add("hilite"); if (exact) row.classList.add("exact"); }
+  }
+  markPreview();
+  document.querySelectorAll(".chk tbody tr.sel").forEach((n) => n.classList.remove("sel"));
+  for (const key of picked.checks || []) {
+    const tr = document.querySelector(`tr[data-ck="${key}"]`);
+    if (tr) tr.classList.add("sel");
+  }
+  if (reposition) requestAnimationFrame(scrollEditorsToSelection);
+}
+
+// раскрыть группы, где лежат нужные токены, и подсветить их строки
+function selectTokens(tokens, note, checks, prim) {
+  tokens = tokens.filter((t) => pal[t]);
+  if (!tokens.length) { $("#linkNote").textContent = note || ""; return; }
+  for (const t of tokens) {
+    const g = C.TOKEN_GROUPS.find(([, list]) => list.some(([k]) => k === t));
+    if (g) collapsed.delete(g[0]);
+  }
+  const els = [...new Set(tokens.flatMap(L.elementsForToken))];
+  picked = { tokens, els, checks: checks || [], prim: prim && prim.length === 1 ? prim : [] };
+  renderEditors();
+  paint(true);
+  const where = tokens.map((t) => {
+    const w = L.whereUsed(t);
+    return `«${C.TOKEN_LABEL[t] || t}» — ${w.length ? w.join(", ") : "на образце не показан"}`;
+  });
+  $("#linkNote").innerHTML = `<b>${note || ""}</b><br>` + where.join("<br>");
+}
+
+function selectElement(id) {
+  const e = L.byId[id];
+  if (!e) return;
+  // повторный щелчок по тому же элементу снимает выделение (и точные поля скрываются)
+  if (picked.prim && picked.prim.length === 1 && picked.prim[0] === id) { clearSelection(); return; }
+  selectTokens(L.tokensOfElement(id), `Элемент образца: «${e.label}» — связанные цвета:`, L.checksForTokens(L.tokensOfElement(id)), [id]);
+}
+
+function clearSelection() {
+  picked = { tokens: [], els: [], checks: [], prim: [] };
+  paint();
+  $("#linkNote").textContent = "Выделение снято: точные поля H/S/L скрыты, образец без рамок.";
+}
+
+function bindPreview() {
+  const box = document.querySelector(".app");
+  box.addEventListener("click", (ev) => {
+    const n = ev.target.closest("[data-el]");
+    if (!n) return;
+    ev.preventDefault();
+    selectElement(n.dataset.el);
+  });
+  // элементы, которых в образце нет, не делаем кликабельными: связи им нечего показать
+}
+
+let lastCount = 0;
+// строки таблиц пересоздаются только при смене состава проверок (смена палитры);
+// при правке цвета обновляются ячейки на месте — прокрутка и выделение строки сохраняются
+function buildChecks(r) {
+  const mk = (x, cells) => {
+    const tr = document.createElement("tr");
+    tr.dataset.ck = x.kind === "wcag" ? `w:${x.fg}/${x.bg}` : `i:${x.name}`;
+    tr.title = "Щёлкните, чтобы подсветить эти цвета в редакторе и на образце";
+    tr.innerHTML = cells.map(([html, cls]) => `<td${cls ? ` class="${cls}"` : ""}>${html}</td>`).join("");
+    tr.onclick = () => selectTokens((L.checkByKey[tr.dataset.ck] || {}).tokens || [],
+      `Проверка: «${x.name}» — участвуют цвета (${x.kind === "wcag" ? "WCAG" : "эвристика IOL"}):`,
+      [tr.dataset.ck]);
+    return tr;
+  };
+  const wcag = r.wcag.map((x) => [x, [
+    [x.name, ""],
+    [`${C.TOKEN_LABEL[x.fg] || x.fg}<br><span class="hint">на ${C.TOKEN_LABEL[x.bg] || x.bg}</span>`, ""],
+    [`${x.ratio.toFixed(2)}:1`, "num"], [`≥ ${x.min}`, "num"], [x.ok ? "норма" : "НЕ ПРОЙДЕНО", x.ok ? "ok" : "bad"],
+  ]]);
+  const iol = r.iol.map((x) => [x, [
+    [`${x.name}<br><span class="hint">цвета: ${(x.tokens || []).map((t) => C.TOKEN_LABEL[t] || t).join(" · ") || "—"}</span>`, ""],
+    [x.value.toFixed(2), "num"], [`≤ ${x.limit}`, "num"],
+    [x.over ? "выше порога: " + x.note : "в пороге", x.over ? "warned" : "ok"],
+  ]]);
+  const fill = (body, list) => {
+    body.innerHTML = "";
+    for (const [x, cells] of list) body.appendChild(mk(Object.assign(x, { kind: body.id === "wcagBody" ? "wcag" : "iol" }), cells));
+  };
+  fill($("#wcagBody"), wcag);
+  fill($("#iolBody"), iol);
+}
+
+function updateChecks(r) {
+  const upd = (body, list, cols) => {
+    for (const x of list) {
+      const key = body.id === "wcagBody" ? `w:${x.fg}/${x.bg}` : `i:${x.name}`;
+      const tr = body.querySelector(`tr[data-ck="${key}"]`);
+      if (!tr) continue;
+      const td = tr.children;
+      if (cols === 5) {
+        td[2].textContent = `${x.ratio.toFixed(2)}:1`;
+        td[4].textContent = x.ok ? "норма" : "НЕ ПРОЙДЕНО";
+        td[4].className = x.ok ? "ok" : "bad";
+      } else {
+        td[1].textContent = x.value.toFixed(2);
+        td[3].textContent = x.over ? "выше порога: " + x.note : "в пороге";
+        td[3].className = x.over ? "warned" : "ok";
+      }
+    }
+  };
+  upd($("#wcagBody"), r.wcag, 5);
+  upd($("#iolBody"), r.iol, 4);
+}
+
+function renderChecks(rebuild) {
+  const r = C.evaluate(pal);
+  const scroll = [...document.querySelectorAll(".chk .wrap")].map((w) => [w.scrollTop, w.scrollLeft]);
+  if (rebuild || $("#wcagBody").children.length !== r.wcag.length || $("#iolBody").children.length !== r.iol.length) {
+    buildChecks(r);
+  } else {
+    updateChecks(r);   // значения и вердикты обновляются на месте, строка не пересоздаётся
+  }
+  scroll.forEach(([t, l], i) => { const w = document.querySelectorAll(".chk .wrap")[i]; w.scrollTop = t; w.scrollLeft = l; });
+  lastCount = r.iol.length;
+
+  const f = r.wcagFails;
+  $("#wcagStatus").innerHTML = f.length
+    ? `<span class="bad">Провалено ${f.length}: ${f.map((x) => x.name).join("; ")}</span>`
+    : `<span class="ok">Все ${r.wcag.length} пар проходят WCAG AA (для текста ≥ 4.5:1, для границ ≥ 1.2–1.3:1).</span>`;
+  const g = r.iolFlags;
+  $("#iolStatus").innerHTML = g.length
+    ? `<span class="warned">Выше порогов ${g.length}: ${g.map((x) => x.name).join("; ")}</span>`
+    : `<span class="ok">Ни одна эвристика не превышена (помните: это не медицинская оценка).</span>`;
+
+  const s = r.summary;
+  $("#summary").innerHTML = [
+    `текст/фон ${s.textOnBg.toFixed(1)}:1`, `текст/карточка ${s.textOnSurface.toFixed(1)}:1`,
+    `вторичный ${s.text2OnSurface.toFixed(1)}:1`, `H2 ${s.h2 ? s.h2.toFixed(1) : "—"}:1`,
+    `ссылки ${s.link.toFixed(1)}:1`, `код ${s.code.toFixed(1)}:1`, `L(текст)=${s.textLum.toFixed(2)}`,
+    `WCAG провалов: ${f.length}`, `эвристик выше порога: ${g.length}`,
+  ].map((t) => `<span>${t}</span>`).join("");
+  paint();
+}
+
+// ---- карточка текущей палитры и каталог по запросу -------------------------
+const SWATCH = ["bg", "surface", "surface-2", "text-1", "text-2", "h2", "link", "line",
+  "accent", "warn", "danger", "code-bg", "code-ink", "mark"];
+
+function renderCurrent() {
+  $("#curLabel").textContent = source.label;
+  const src = source.variant ? variants()[source.id] : window.LAB_PALETTES.find((p) => p.id === source.id);
+  $("#curDesc").textContent = (src && src.desc) || (source.variant ? "свой вариант из браузера" : "");
+  $("#curSwatches").innerHTML = SWATCH.filter((k) => pal[k])
+    .map((k) => `<i style="background:${pal[k]}" title="${C.TOKEN_LABEL[k] || k} · ${pal[k]}"></i>`).join("");
+}
+
+function closeCatalog() {
+  $("#catalog").classList.remove("open");
+  $("#catBtn").setAttribute("aria-expanded", "false");
+  $("#catBtn").textContent = "Выбрать другую палитру ▾";
+}
+
+// предупреждаем только о несохранённых правках рабочей копии; свой сохранённый вариант — не правка
+function confirmSwitch() {
+  if (!changedKeys().length) return true;
+  return confirm(`В текущей палитре ${changedKeys().length} несохранённых правок. ` +
+    "Переключить палитру и потерять их? (Отмена — остаться; сначала можно нажать «Сохранить как своё».)");
+}
+
+function loadPalette(id, isVariant) {
+  let src;
+  if (isVariant) { const v = variants()[id]; src = { id, label: v.label, tokens: v.tokens, desc: `на основе ${v.base || "—"} · сохранён ${v.created}` }; }
+  else src = window.LAB_PALETTES.find((p) => p.id === id);
+  if (!src) return;
+  // палитры, сохранённые до 8.2, не имеют новых токенов — дозаполняем значениями по умолчанию
+  // для того режима темы, который соответствует самой палитре (этап 8.3)
+  base = C.normalizePalette(JSON.parse(JSON.stringify(src.tokens)), C.suggestMode(src.tokens));
+  saved = JSON.parse(JSON.stringify(base));
+  pal = JSON.parse(JSON.stringify(base));
+  source = { id, label: isVariant ? `${src.label} (свой вариант)` : src.label, variant: !!isVariant };
+  try { localStorage.setItem(LS_CURRENT, (isVariant ? "v:" : "t:") + id); } catch (e) {}
+  apply(); renderEditors(); renderChecks(); renderThemes(); renderCurrent();
+  $("#status").textContent = `Загружено: ${source.label}. Оригинал не изменён — правки идут в рабочую копию.`;
+}
+
+function pickPalette(id, isVariant) {
+  if (!confirmSwitch()) return;
+  loadPalette(id, isVariant);
+  closeCatalog();
+}
+
+function renderThemes() {
+  const cur = (localStorage.getItem(LS_CURRENT) || "");
+  const groups = [["iol", "Варианты для чтения после IOL (этап 2)"], ["base", "Исходные пять (этап 1)"], ["as-is", "Как сейчас в приложении"]];
+  $("#themeList").innerHTML = groups.map(([g, title]) => {
+    const list = window.LAB_PALETTES.filter((p) => p.group === g);
+    if (!list.length) return "";
+    return `<div class="grp">${title}</div>` + list.map((p) =>
+      `<button class="tbtn" type="button" data-id="${p.id}" aria-pressed="${cur === "t:" + p.id}">${p.label}<small>${p.desc}</small></button>`).join("");
+  }).join("");
+  document.querySelectorAll("#themeList [data-id]").forEach((b) => { b.onclick = () => pickPalette(b.dataset.id, false); });
+
+  const vs = variants();
+  const ids = Object.keys(vs);
+  $("#savedList").innerHTML = ids.length ? ids.map((id) =>
+    `<button class="tbtn" type="button" data-v="${id}" aria-pressed="${cur === "v:" + id}">${vs[id].label}<small>на основе ${vs[id].base || "—"} · ${Object.keys(vs[id].tokens).length} токенов · ${vs[id].created}</small></button>`).join("")
+    : `<div class="mini">Своих вариантов пока нет. Оригиналы всегда доступны.</div>`;
+  document.querySelectorAll("#savedList [data-v]").forEach((b) => {
+    b.onclick = () => pickPalette(b.dataset.v, true);
+    b.oncontextmenu = (e) => { e.preventDefault(); if (confirm(`Удалить свой вариант «${vs[b.dataset.v].label}»?`)) { const v = variants(); delete v[b.dataset.v]; writeVariants(v); renderThemes(); } };
+  });
+}
+
+$("#catBtn").onclick = () => {
+  const open = $("#catalog").classList.toggle("open");
+  $("#catBtn").setAttribute("aria-expanded", String(open));
+  $("#catBtn").textContent = open ? "Свернуть каталог ▴" : "Выбрать другую палитру ▾";
+  if (open) renderThemes();
+};
+
+// «Сохранить как своё»: новая тема или обновление темы с тем же именем.
+// После сохранения рабочая копия становится сохранённой точкой отсчёта (changedKeys пустеет).
+$("#saveBtn").onclick = () => {
+  const typed = $("#saveName").value.trim();
+  const name = typed || (source.variant ? source.label.replace(/ \(свой вариант\)$/, "") : `${source.label} · правка ${new Date().toLocaleString("ru-RU")}`);
+  const v = variants();
+  let id = source.variant ? source.id : "";
+  if (typed) {
+    const same = Object.keys(v).find((k) => v[k].label === typed);
+    id = same || "v" + Date.now().toString(36);
+  } else if (!id) id = "v" + Date.now().toString(36);
+  const isNew = !v[id];
+  v[id] = { label: name, base: source.variant ? (v[id] && v[id].base) || source.id : source.id,
+    tokens: JSON.parse(JSON.stringify(pal)), created: new Date().toLocaleDateString("ru-RU") };
+  writeVariants(v);
+  $("#saveName").value = "";
+  saved = JSON.parse(JSON.stringify(pal));
+  source = { id, label: `${name} (свой вариант)`, variant: true };
+  try { localStorage.setItem(LS_CURRENT, "v:" + id); } catch (e) {}
+  apply(); renderThemes(); renderCurrent();
+  document.querySelectorAll("#savedList [data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === id)));
+  $("#status").textContent = `${isNew ? "Сохранено" : "Обновлено"}: «${name}». Правки считаются сохранёнными, оригиналы палитр не перезаписаны.`;
+};
+$("#resetBtn").onclick = () => {
+  pal = JSON.parse(JSON.stringify(base));
+  apply(); renderEditors(); renderChecks(); renderCurrent();
+  $("#status").textContent = `Все правки сброшены к исходной палитре «${source.label}».`;
+};
+$("#exportBtn").onclick = async () => {
+  const payload = JSON.stringify({ label: source.label, base: source.id, tokens: pal }, null, 2);
+  try { await navigator.clipboard.writeText(payload); $("#status").textContent = "JSON палитры скопирован в буфер обмена."; }
+  catch (e) { console.log(payload); $("#status").textContent = "Буфер обмена недоступен — JSON выведен в консоль."; }
+};
+// тот же JSON, что и в буфере, скачивается файлом (формат не меняется)
+$("#fileBtn").onclick = () => {
+  const payload = JSON.stringify({ label: source.label, base: source.id, tokens: pal }, null, 2);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+  a.download = `strawberry-palette-${String(source.id || "custom").replace(/[^a-z0-9_-]/gi, "_")}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $("#status").textContent = `Файл ${a.download} сохранён (загружен в браузер).`;
+};
+// Экспорт в CSS (этап 7): режим выбирает человек, подсказка только подсказывает.
+let cssMode = "dark";
+const cssFile = () => {
+  const name = source.variant ? source.label : `${source.label} · ${Object.keys(pal).length} токенов`;
+  return C.buildThemeCss(pal, cssMode, { name, created: new Date().toLocaleDateString("ru-RU") });
+};
+const renderCssPanel = () => {
+  const guess = C.suggestMode(pal);
+  $("#cssMode").value = cssMode;
+  $("#cssGuess").textContent = `яркость фона ${C.L(pal.bg).toFixed(2)} → подсказка: ${guess === "dark" ? "тёмный" : "светлый"} (можно изменить)`;
+  const b = cssFile();
+  $("#cssCount").textContent = `полностью поддерживается ${b.report.full} · частично ${b.report.partial} · не применяется ${b.report.none} · переменных в файле ${(b.css.match(/^ {2}--st-/gm) || []).length}`;
+  $("#cssMerge").innerHTML = C.CSS_MERGES.map((m) => `<li>${m.tokens.join(" = ")} → <code>${m.variable}</code>: значение берёт <b>${m.primary}</b> — ${m.why}</li>`).join("");
+  $("#cssSkip").innerHTML = b.report.skipped.map((t) => `<li><code>${t}</code>${C.CSS_MAP[t].note ? ": " + C.CSS_MAP[t].note : ""}</li>`).join("");
+  const diff = b.report.merges.filter((m) => m.differs.length);
+  $("#cssDiff").innerHTML = diff.length
+    ? "В этой палитре значения объединяемых токенов различаются, потеряется:" +
+      diff.map((m) => `<br>· ${m.variable}: ${m.differs.join("; ")}`).join("")
+    : "Значения объединяемых токенов совпадают — терять нечего.";
+};
+$("#cssMode").onchange = (e) => { cssMode = e.target.value; renderCssPanel(); };
+$("#cssBtn").onclick = () => {
+  const p = $("#cssPanel");
+  p.hidden = !p.hidden;
+  $("#cssBtn").setAttribute("aria-expanded", String(!p.hidden));
+  if (!p.hidden) renderCssPanel();
+};
+const cssDownload = () => {
+  const b = cssFile();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([b.css], { type: "text/css" }));
+  a.download = "custom-theme.css";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $("#status").textContent = `custom-theme.css собран для режима ${cssMode === "dark" ? "тёмного" : "светлого"} (${b.report.full}/${b.report.partial}/${b.report.none}). Кладите его в G:\\Strawberry\\web\\ и подключайте одной строкой после встроенных стилей index.html.`;
+};
+$("#cssDl").onclick = cssDownload;
+$("#cssCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(cssFile().css); $("#status").textContent = "CSS скопирован в буфер обмена."; }
+  catch (e) { $("#status").textContent = "Буфер обмена недоступен — CSS выведен в консоль."; console.log(cssFile().css); }
+};
+const shiftAll = (dL) => {
+  for (const k of Object.keys(pal)) pal[k] = C.adjust(pal[k], dL, 0, 0);
+  apply(); renderEditors(); renderChecks(); renderCurrent();
+  $("#status").textContent = `Все токены сдвинуты по яркости на ${dL > 0 ? "+" : ""}${dL}%.`;
+};
+$("#dimAll").onclick = () => shiftAll(-5);
+$("#brightAll").onclick = () => shiftAll(5);
+$("#tokSearch").oninput = () => { renderEditors(); };
+$("#expandAll").onclick = () => { collapsed.clear(); renderEditors(); };
+bindPreview();
+document.querySelector(".sw").onclick = (e) => { const b = e.currentTarget; b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true"); };
+
+const cur = localStorage.getItem(LS_CURRENT) || "t:graphite-c1";
+const [kind, id] = [cur.slice(0, 1), cur.slice(2)];
+loadPalette(id, kind === "v" && variants()[id]);
+</script>
+</body>
+</html>
