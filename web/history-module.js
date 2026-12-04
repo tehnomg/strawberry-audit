@@ -346,12 +346,12 @@ function restoreHistoryFilters() {
         btn.style.cssText = "flex-shrink:0;height:32px;padding:0 10px;font-size:12px;";
         btn.textContent = "★ Pinned only";
         btn.setAttribute("aria-pressed", String(historyFilters.pinnedOnly));
-        if (historyFilters.pinnedOnly) btn.style.background = "var(--st-accent, #007bff)";
+        if (historyFilters.pinnedOnly) btn.style.background = "var(--st-btn-green, #006400)";
         btn.onclick = () => {
             historyFilters.pinnedOnly = !historyFilters.pinnedOnly;
             store.set("historyPinnedOnly", historyFilters.pinnedOnly);
             btn.setAttribute("aria-pressed", String(historyFilters.pinnedOnly));
-            btn.style.background = historyFilters.pinnedOnly ? "var(--st-accent, #007bff)" : "";
+            btn.style.background = historyFilters.pinnedOnly ? "var(--st-btn-green, #006400)" : "";
             runSearchNow(); // Всегда перезапускаем поиск (сам поймет, пустой он или нет)
         };
         toolbar.appendChild(btn);
@@ -366,12 +366,12 @@ function restoreHistoryFilters() {
         aiBtn.textContent = "AI";
         aiBtn.title = "Показывать саммари и теги";
         aiBtn.setAttribute("aria-pressed", String(historyFilters.aiMode));
-        if (historyFilters.aiMode) aiBtn.style.background = "var(--st-accent, #007bff)";
+        if (historyFilters.aiMode) aiBtn.style.background = "var(--st-btn-green, #006400)";
         aiBtn.onclick = () => {
             historyFilters.aiMode = !historyFilters.aiMode;
             store.set("historyAiMode", historyFilters.aiMode);
             aiBtn.setAttribute("aria-pressed", String(historyFilters.aiMode));
-            aiBtn.style.background = historyFilters.aiMode ? "var(--st-accent, #007bff)" : "";
+            aiBtn.style.background = historyFilters.aiMode ? "var(--st-btn-green, #006400)" : "";
             
             if (lastSearchResults) {
                 renderSearchResults(lastSearchResults); // Обновляем текущие результаты поиска
@@ -392,13 +392,13 @@ function restoreHistoryFilters() {
         sortBtn.textContent = sortLabel();
         sortBtn.title = "Режим сортировки: по дате обсуждения или по дате импорта в Strawberry";
         sortBtn.setAttribute("aria-pressed", String(historyFilters.sortMode === "discussion"));
-        if (historyFilters.sortMode === "discussion") sortBtn.style.background = "var(--st-accent, #007bff)";
+        if (historyFilters.sortMode === "discussion") sortBtn.style.background = "var(--st-btn-green, #006400)";
         sortBtn.onclick = () => {
             historyFilters.sortMode = historyFilters.sortMode === "discussion" ? "import" : "discussion";
             store.set("historySortMode", historyFilters.sortMode);
             sortBtn.textContent = sortLabel();
             sortBtn.setAttribute("aria-pressed", String(historyFilters.sortMode === "discussion"));
-            sortBtn.style.background = historyFilters.sortMode === "discussion" ? "var(--st-accent, #007bff)" : "";
+            sortBtn.style.background = historyFilters.sortMode === "discussion" ? "var(--st-btn-green, #006400)" : "";
             localHistory = [];
             historyFilters.loadedPage = 0;
             lastSearchResults = null;
@@ -460,8 +460,8 @@ function renderSavedFilters() {
         const wrap = document.createElement("span");
         wrap.style.cssText = "display:inline-flex;align-items:center;height:26px;border:1px solid var(--st-line, #ccc);border-radius:999px;background:var(--st-surface-2, transparent);";
         if (cur && (f.query || "") === cur) {
-            wrap.style.background = "var(--st-accent-tint, rgba(16,185,129,.12))";
-            wrap.style.borderColor = "var(--st-accent, #10b981)";
+            wrap.style.background = "var(--st-accent-tint, rgba(0,100,0,.16))";
+            wrap.style.borderColor = "var(--st-btn-green, #006400)";
         }
         const chip = document.createElement("button");
         chip.type = "button";

@@ -36,16 +36,31 @@
   --st-ink-muted:#6f6f6f;        /* Gainsty #7a7a7a darkened slightly for 4.5:1 on white */
   --st-icon:#2F384C;             /* Anron default */
 
-  --st-accent:#10b981;
-  --st-accent-hover:#0c8a60;
+  /* accent — тёмно-зелёный владельца: R=0 G=100 B=0 (#006400) */
+  --st-accent:#006400;
+  --st-accent-hover:#004d00;
   --st-accent-ink:#ffffff;
-  --st-accent-tint:#ecfdf5;
-  --st-accent-text:#0c8a60;      /* accent used as text on light */
-  --st-focus:#405de6;
+  --st-accent-tint:#e8efe8;
+  --st-accent-text:#006400;      /* accent used as text on light */
+  --st-focus:#282880;
+
+  /* цвета кнопок владельца: зелёные 0,100,0 / синие 40,40,128 / красные 185,0,0.
+     Зелёная заливка — только для постоянно активных кнопок и для включённых
+     переключателей; выключенный переключатель остаётся с фоном панели. */
+  --st-btn-green:#006400;    --st-btn-green-hover:#004d00;
+  --st-btn-blue:#282880;     --st-btn-blue-hover:#1e1e66;
+  --st-btn-red:#b90000;      --st-btn-red-hover:#940000;
+  /* Stage 8.2: независимые роли. Текст цветных кнопок, фон вторичной кнопки,
+     бегунок переключателя, фон и текст пользовательского пузыря. */
+  --st-btn-ink:#ffffff;
+  --st-btn-secondary-bg:transparent;
+  --st-toggle-thumb:#ffffff;
+  --st-msg-user-bg:#006400;
+  --st-msg-user-ink:#ffffff;
 
   --st-info:#0f97ff;     --st-info-tint:#e8f4ff;    --st-info-text:#0668c2;
   --st-warn:#e39b0b;     --st-warn-tint:#fff6e0;    --st-warn-text:#8a5a00;   /* (derived) */
-  --st-danger:#e0283f;   --st-danger-tint:#fdecee;  --st-danger-text:#b01a2e; /* (derived) */
+  --st-danger:#b90000;   --st-danger-tint:#f6e9e9;  --st-danger-text:#9c0000; /* (derived) */
 
   --st-code-bg:#1b1f23;  --st-code-ink:#e6e9ec;  /* code blocks stay dark in both themes (derived) */
 
@@ -67,16 +82,28 @@
   --st-ink-muted:#8e979f;
   --st-icon:#c7cdd3;
 
-  --st-accent:#34d399;
-  --st-accent-hover:#4ade80;
-  --st-accent-ink:#052e20;
-  --st-accent-tint:rgba(52,211,153,.12);
-  --st-accent-text:#4ade80;
-  --st-focus:#7b93ff;
+  /* accent — тот же тёмно-зелёный 0,100,0; текст приглушённо-зелёный,
+     иначе #006400 на тёмном фоне даёт лишь ~2.5:1 */
+  --st-accent:#006400;
+  --st-accent-hover:#007d00;
+  --st-accent-ink:#ffffff;
+  --st-accent-tint:rgba(0,100,0,.20);
+  --st-accent-text:#6fae6f;
+  --st-focus:#4b4bb0;
+
+  --st-btn-green:#006400;    --st-btn-green-hover:#007d00;
+  --st-btn-blue:#282880;     --st-btn-blue-hover:#3a3aa8;
+  --st-btn-red:#b90000;      --st-btn-red-hover:#d41414;
+  /* Stage 8.2: независимые роли (см. светлую палитру). */
+  --st-btn-ink:#ffffff;
+  --st-btn-secondary-bg:transparent;
+  --st-toggle-thumb:#ffffff;
+  --st-msg-user-bg:#006400;
+  --st-msg-user-ink:#ffffff;
 
   --st-info:#3aa9ff;     --st-info-tint:rgba(58,169,255,.12);  --st-info-text:#7cc4ff;
   --st-warn:#f5b53d;     --st-warn-tint:rgba(245,181,61,.12);  --st-warn-text:#f8c96a;
-  --st-danger:#ff5a6e;   --st-danger-tint:rgba(255,90,110,.12);--st-danger-text:#ff8a98;
+  --st-danger:#b90000;   --st-danger-tint:rgba(185,0,0,.18);   --st-danger-text:#e69a9a;
 
   --st-code-bg:#0a0c0e;  --st-code-ink:#e6e9ec;
 

@@ -67,6 +67,15 @@ main { flex: 1; min-height: 0; display: flex; }
 .composer-wrap { flex: none; padding: 0 var(--st-s-6) var(--st-s-6); }
 .st-composer { max-width: 860px; margin: 0 auto; }
 .st-composer textarea { max-height: 40vh; }
+.visual-model-select {
+  flex: 0 1 176px;
+  min-width: 152px;
+  max-width: 176px;
+  height: 36px;
+  padding: 0 8px;
+  font-size: var(--st-fs-sm);
+  cursor: pointer;
+}
 .st-btn--send { width: 42px; padding: 0; }
 .composer-hint { font-size: var(--st-fs-xs); color: var(--st-ink-muted); margin-right: var(--st-s-2); font-variant-numeric: tabular-nums; }
 .attachments { display: flex; flex-wrap: wrap; gap: var(--st-s-2); padding: 2px 4px 0; }
@@ -315,7 +324,7 @@ a.chip .chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowr
 /* Клавиатурная навигация: кнопка появляется и получает видимый фокус */
 .history-item__menu:focus-visible {
   opacity: 1;
-  outline: 2px solid var(--st-focus, #405de6);
+  outline: 2px solid var(--st-focus, #282880);
   outline-offset: -2px;
 }
 
@@ -429,11 +438,11 @@ a.chip .chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowr
 
 /* --- Наши правки --- */
 
-/* Делаем пузырь пользователя чуть мягче (если в теме он слишком ядовитый) */
+/* Пузырь пользователя — независимые роли msg-user-bg / msg-user-ink (Stage 8.2).
+   fallback на акцент сохраняет работу старых тем, где новых переменных нет. */
 .st-msg--user .st-bubble {
-  background-color: var(--st-brand-primary, #1b8541) !important; 
-  /* Замените #1b8541 на желаемый оттенок, если этот не подойдет */
-  color: #fff;
+  background-color: var(--st-msg-user-bg, var(--st-accent, #006400)) !important;
+  color: var(--st-msg-user-ink, #fff);
 }
 
 /* Подсветка найденного сообщения при переходе из поиска */
@@ -456,9 +465,9 @@ html[data-theme="light"] {
   --st-surface-2: #e9ecef; /* Фон для элементов типа сниппетов */
 }
 
-/* Чуть-чуть смягчаем чистый белый у пузырей ассистента */
+/* Чуть-чуть смягчаем чистый белый у пузырей ассистента (Stage 8.2: фон темы) */
 html[data-theme="light"] .st-msg--assistant .st-bubble {
-  background-color: #ffffff; 
+  background-color: var(--st-surface, #ffffff); 
   box-shadow: 0 1px 3px rgba(0,0,0,0.05); /* легкая тень для объема */
 }
 

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strata</title>
 <link rel="icon" href="web/favicon.ico" type="image/x-icon">
-<link rel="stylesheet" href="web/tokens.css">
-<link rel="stylesheet" href="web/components.css">
-<link rel="stylesheet" href="web/app.css">
+<link rel="stylesheet" href="web/tokens.css?v=2026-11-28f">
+<link rel="stylesheet" href="web/components.css?v=2026-11-28f">
+<link rel="stylesheet" href="web/app.css?v=2026-11-28f">
 <style>
   /* ================= ШАПКА ЧАТА ================= */
   .st-chat-header {
@@ -153,9 +153,21 @@
     transition: background 0.2s;
   }
   .tag-chip:hover {
-    background: var(--st-primary, #007bff);
+    background: var(--st-btn-blue, #282880);
     color: #fff;
-    border-color: var(--st-primary, #007bff);
+    border-color: var(--st-btn-blue, #282880);
+  }
+
+  /* ================= ПАНЕЛЬ ИСТОРИИ: состояние кнопок =================
+     Кнопки-переключатели панели истории (★ Pinned only, AI, режим сортировки)
+     получают тёмно-зелёную заливку 0,100,0 ТОЛЬКО когда включены
+     (aria-pressed="true"); выключенные остаются с фоном панели.
+     Правило для всех .st-btn--secondary[aria-pressed="true"] лежит в
+     components.css — здесь только уточнение для панели истории. */
+  #history-drawer .st-btn--secondary[aria-pressed="true"] {
+    background: var(--st-btn-green, #006400);
+    color: #ffffff;
+    border-color: var(--st-btn-green-hover, #004d00);
   }
 
   /* ================= КНОПКИ ДЕЙСТВИЙ (···) ================= */
@@ -254,6 +266,8 @@
     transform: translateX(-50%) translateY(6px);
   }
 </style>
+<!-- пользовательская тема Strawberry: одна строка подключения; отключение темы = удалить или закомментировать эту строку -->
+<link rel="stylesheet" href="web/custom-theme.css">
 
 <script>
   // the theme before the first paint: the saved choice, else the system's
@@ -303,11 +317,11 @@
       </div>
     </div>
 	<!-- Панель навигации по результатам поиска -->
-	<div id="search-nav" style="display:none; position:fixed; bottom: 100px; right: 20px; background: var(--st-surface); padding: 8px 12px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; display: flex; gap: 8px; align-items: center; border: 1px solid var(--st-line);">
-		<span id="search-nav-count" style="font-size: 12px; color: var(--st-ink); font-weight: 600;">1 из 3</span>
-		<button id="search-nav-prev" class="st-btn st-btn--icon" style="width:28px;height:28px; background: var(--st-surface-2); border-radius: 50%;">▲</button>
-		<button id="search-nav-next" class="st-btn st-btn--icon" style="width:28px;height:28px; background: var(--st-surface-2); border-radius: 50%;">▼</button>
-		<button id="search-nav-close" class="st-btn st-btn--icon" style="width:28px;height:28px; color:#ff4444; font-weight: bold;">✕</button>
+	<div id="search-nav" style="display:none; position:fixed; bottom: 100px; right: 20px; background: #006400; padding: 8px 12px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; display: flex; gap: 8px; align-items: center; border: 1px solid #004d00;">
+		<span id="search-nav-count" style="font-size: 12px; color: #ffffff; font-weight: 600;">1 из 3</span>
+		<button id="search-nav-prev" class="st-btn st-btn--icon" style="width:28px;height:28px; background: #004d00; color: #ffffff; border-radius: 50%;">▲</button>
+		<button id="search-nav-next" class="st-btn st-btn--icon" style="width:28px;height:28px; background: #004d00; color: #ffffff; border-radius: 50%;">▼</button>
+		<button id="search-nav-close" class="st-btn st-btn--icon" style="width:28px;height:28px; background: #b90000; color: #ffffff; font-weight: bold;">✕</button>
 	</div>
 	<div class="composer-wrap">
       <form class="st-composer" id="composer">
@@ -338,6 +352,16 @@
 			  <!-- Иконка и текст добавятся через JS -->
 			  Profile: OFF
 			</button>
+      <select id="image-model-select" class="st-input visual-model-select"
+              aria-label="Формат промпта для генератора изображений"
+              title="Формат промпта для генератора изображений">
+        <option value="">Stable Diffusion</option>
+        <option value="krea2">Krea 2</option>
+        <option value="moss">MOSS Image</option>
+        <option value="qwen21">Qwen Image 2.1</option>
+        <option value="minimax_h3">MiniMax H3 Image</option>
+        <option value="fibo2">Fibo 2</option>
+      </select>
 			<!-- Кнопка редактирования -->
 			<button class="st-btn st-btn--icon" id="memory-edit-btn" type="button" title="Редактировать/Выбрать профиль">
 			  <!-- Можно использовать иконку карандаша или шестеренки, если есть в sprite.svg, например -->
@@ -598,11 +622,13 @@
 <div class="scrim" id="scrim" hidden></div>
 <div class="st-toasts" id="toasts" aria-live="polite"></div>
 
-<script src="web/transport.js"></script>
-<script src="web/providers.js"></script>
-<script src="web/connections.js"></script>
-<script src="web/app.js"></script>
-<script src="web/history-module.js"></script>
+<script src="web/transport.js?v=2026-11-28f"></script>
+<script src="web/providers.js?v=2026-11-28f"></script>
+<script src="web/connections.js?v=2026-11-28f"></script>
+<script src="web/image-adapters.js?v=2026-11-28f"></script>
+<script src="web/app.js?v=2026-11-28f"></script>
+<script src="web/history-module.js?v=2026-11-28f"></script>
+<script src="web/import-module.js?v=2026-12-02a"></script>
 
 
 </body>

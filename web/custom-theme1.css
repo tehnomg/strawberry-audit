@@ -1,0 +1,42 @@
+/* Strawberry custom theme
+   name: «A1 · Graphite + дымчато-голубые заголовки»   created: 2026-12-04   mode: dark
+   полностью поддерживается: 16 · частично: 11 · не применяется: 9
+   не поддерживаются: surface-3, text-3, h2, link-hover, msg-user-ink, mark, mark-ink, mark-active, sel
+   объединения (один цвет влияет на несколько мест интерфейса):
+     - link = accent-text → --st-accent-text; значение берёт link: одна переменная на ссылки и служебный текст
+     - accent = msg-user-bg → --st-accent; значение берёт accent: отдельной переменной фона пузыря пользователя нет
+     - line = msg-asst-line = code-line → --st-line; значение берёт line: общие границы, граница ответа и граница кода
+     - text-1 = h3 = h4 → --st-ink; значение берёт text-1: заголовки H3 и H4 в пузырях окрашены основным текстом (app.css:33-34)
+     - surface = msg-asst-bg → --st-surface; значение берёт surface: фон ответа и обычные поверхности — одна переменная
+     - text-2 → --st-ink-soft + --st-ink-muted; значение берёт text-2: один цвет редактора задаёт два разных цвета приложения
+   второй режим (light) остаётся штатным: переключатель темы сохраняется.
+   Файл самостоятельный: заменой этого файла меняется тема, tokens.css и app.css не правятся. */
+html[data-theme="dark"]{
+  --st-bg:#1b1e21;                /* bg */
+  --st-surface:#22262a;           /* surface */
+  --st-surface-2:#282d31;         /* surface-2 */
+  --st-line:#3a4148;              /* line */
+  --st-line-soft:#2e343a;         /* line-soft */
+  --st-ink:#a9aeb3;               /* text-1 */
+  --st-ink-soft:#909699;          /* text-2 */
+  --st-ink-muted:#909699;         /* text-2 */
+  --st-accent:#006400;            /* accent */
+  --st-accent-hover:#00792f;      /* accent-hover */
+  --st-accent-ink:#dfe4df;        /* accent-ink */
+  --st-accent-text:#8aa6bd;       /* link */
+  --st-accent-tint:#24352a;       /* accent-tint */
+  --st-btn-green:#006400;         /* btn-green */
+  --st-btn-blue:#39415f;          /* btn-blue */
+  --st-btn-red:#96443f;           /* btn-red */
+  --st-info:#6d95b8;              /* info */
+  --st-warn:#b59b62;              /* warn */
+  --st-danger:#c88680;            /* danger */
+  --st-code-bg:#14171a;           /* code-bg */
+  --st-code-ink:#a9aeb3;          /* code-ink */
+  color-scheme:dark;
+}
+html[data-theme="dark"] .st-code{ background:var(--st-code-bg) !important; }
+html[data-theme="dark"] .st-code{ border-color:var(--st-line) !important; }
+html[data-theme="dark"] .st-code__head{ background:var(--st-surface-2) !important; }
+html[data-theme="dark"] .st-code__head{ border-color:var(--st-line) !important; }
+html[data-theme="dark"] .st-code pre{ color:var(--st-code-ink) !important; }

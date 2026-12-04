@@ -748,7 +748,11 @@ let busy = null;                      // {controller, msg}
 // === ДОБАВИТЬ ДЛЯ ПАМЯТИ ===
 let memoryEnabled = store.get("memory_enabled", false);
 let memoryText = "";
-// ===========================
+const IMAGE_ADAPTERS = window.STRAWBERRY_IMAGE_ADAPTERS || {};
+let imageModel = store.get("image_model", "");
+if (imageModel && !Object.prototype.hasOwnProperty.call(IMAGE_ADAPTERS, imageModel)) {
+  imageModel = "";
+}
 // Вложения сохраняем полными записями. Импортёр пишет в них поля происхождения и
 // описания файла (source, source_id, source_ref, url, sha256, size, mime,
 // declared_mime, format_hint, width, height, library_file_id, kind, status, text).
@@ -1246,30 +1250,111 @@ function imageKey(u) {
   return absUrl(u) || u;
 }
 
+// System Prompt грузится асинхронно при старте страницы. Отправка до ответа
+// сервера не должна терять базовые инструкции: ждём завершение загрузки.
+// Если файл пуст или недоступен — пробуем снова при следующей отправке.
+let systemPromptReady = null;
+function ensureSystemPromptLoaded() {
+  if (!systemPromptReady) {
+    systemPromptReady = loadSystemPrompt().then(() => {
+      if (!systemPromptText.trim()) systemPromptReady = null;
+    });
+  }
+  return systemPromptReady;
+}
+
+// ==== BC3-PATCH BEGIN: прототипы B + C3 со стенда 28.11.2026 ====
+// B: исторические ответы ассистента уходят как явная цитата предыдущего ответа, а не как
+// реплика модели; содержание, порядок и число сообщений сохраняются. Реплики с tool_calls
+// и role:"tool" не преобразуются, чтобы не рвалась пара вызов/результат.
+// C3: перед текущим запросом — короткий блок формата (после всей истории; сам запрос
+// остаётся последним текстом сообщения и всего запроса).
+// Замеры: K1 проза 11/12 (Reports\c3-verification-k1-12.md); K2 6/6, K3 5/6 по формату
+// выбранного генератора (Reports\c3-verification-k2-k3.md).
+// v2 (28.11.2026 20:04): блок применялся к любому сообщению — живой чат отвечал промптом
+// на обычные реплики, а SD-пример в блоке тянул формат Stable Diffusion при выбранном
+// другом генераторе. Теперь блок условный, пример SD — только при пустом селекторе.
+const FORMAT_TAIL_SAMPLE = "A bookbinder presses a fresh signature into a hardcover at a crowded workbench, her hands and the open book at the centre of the frame, brass tools and spools of linen thread nearby, warm daylight from a single window crossing the paper grain and casting soft shadows across the tabletop, shelves of leather volumes blurred behind her, photograph, eye-level medium shot.";
+function formatTailBlock(selectorValue) {
+  let block = "[Формат ответа на этот запрос]\nЕсли этот запрос просит подготовить промпт для генератора изображений, ответ — один связный абзац естественной прозы, без json-обёртки и без названий полей.";
+  if (!selectorValue) block += "\nПример формы:\n" + FORMAT_TAIL_SAMPLE;
+  block += selectorValue
+    ? "\nТолько готовый промпт: без подписей и пояснений; формат задаёт выбранный в интерфейсе генератор, пример Stable Diffusion не повторяй."
+    : "\nТолько готовый промпт: без подписей и пояснений; генератор не выбран, не называй его.";
+  block += "\nФормат задаёт текущий выбор генератора: если в интерфейсе выбран другой генератор, используется его формат; если пользователь явно просит другую форму, она и используется."
+    + "\nЕсли этот запрос не про промпт для изображения (вопрос, беседа, продолжение истории), отвечай как обычно и полностью игнорируй этот блок формата."
+    + "\n[/Формат ответа на этот запрос]";
+  return block;
+}
+// Гейт формата (29.11.2026): блок вставляется только в реплики, где пользователь реально просит
+// промпт/иллюстрацию. Причина: в блоке 671-1008 знаков формата прямо перед запросом - по замеренному
+// эффекту близости он перебивает §2 System Prompt ("обсуждение - не создавать промпт автоматически"),
+// а первый промптный ответ потом воспроизводится из истории (самоподдерживающийся дрейф: живые чаты
+// 0129/0130, 5 prompt-ответов из 14 в «давай поболтаем просто»).
+// Замер: на 74 реальных user-сообщениях чатов 0129/0130 гейт включает блок 7/7 раз именно там, где
+// просьба про промпт/иллюстрацию; в 0130 - 1 раз из 14. Стенд 29.11.2026: чат-клетка без блока
+// 6/6 обычный разговор против 6/6 сжатый абзац с блоком, prompt-клетка 6/6 проза и payload
+// побайтово равен прежнему (Reports\v5-gate-2026-11-29.md). Слово "прозой"/"в прозе" выключает блок.
+const FORMAT_GATE_ON  = /(промпт|prompt|рисуй|рисова|сгенерир|генериру|иллюстрац|для генератора|new prompt|новый запрос\s*:)/i;
+const FORMAT_GATE_OFF = /(прозой|в прозе|не промпт|не промптом|prose)/i;
+function wantsFormatTail(m) {
+  let t = typeof m.content === "string" ? m.content : "";
+  if (!t && Array.isArray(m.content)) { for (const p of m.content) { if (p && p.type === "text") { t = p.text || ""; break; } } }
+  return FORMAT_GATE_ON.test(t) && !FORMAT_GATE_OFF.test(t);
+}
+function appendFormatTail(out, selectorValue) {
+  for (let i = out.length - 1; i >= 0; i--) {
+    const m = out[i];
+    if (m.role !== "user") continue;
+    if (!wantsFormatTail(m)) return -1;   // обычный разговор: блок формата не вставляется
+    const block = formatTailBlock(selectorValue);
+    if (typeof m.content === "string") {
+      out[i] = Object.assign({}, m, {content: block + "\n\n" + m.content});
+    } else if (Array.isArray(m.content)) {
+      const parts = m.content.slice();
+      let done = false;
+      for (let k = 0; k < parts.length; k++) {
+        const p = parts[k];
+        if (p && p.type === "text") { parts[k] = Object.assign({}, p, {text: block + "\n\n" + (p.text || "")}); done = true; break; }
+      }
+      if (!done) parts.unshift({type: "text", text: block});
+      out[i] = Object.assign({}, m, {content: parts});
+    }
+    return i;
+  }
+  return -1;
+}
+// ==== BC3-PATCH END ====
+
 async function apiMessages() {
+  await ensureSystemPromptLoaded();
   const out = [];
   const local = isLocalConn(conn());
   const warns = [];
 
-  if (memoryEnabled) {
-    const parts = [];
-    
-    // 1. System Prompt (глобальный)
-    if (systemPromptText && systemPromptText.trim()) {
-      parts.push(systemPromptText.trim());
-    }
-    
-    // 2. Memory Profile (текущий)
-    if (memoryText && memoryText.trim()) {
-      parts.push(`<memory>\n${memoryText}\n</memory>`);
-    }
-    
-    if (parts.length) {
-      out.push({
-        role: "system",
-        content: parts.join("\n\n---\n\n")
-      });
-    }
+  const parts = [];
+
+  // Permanent system instructions are always active, regardless of Profile ON/OFF.
+  if (systemPromptText && systemPromptText.trim()) {
+    parts.push(systemPromptText.trim());
+  }
+
+  // The selector is the only source of the target prompt format.
+  const adapter = IMAGE_ADAPTERS[imageModel];
+  if (adapter && adapter.prompt) {
+    parts.push(adapter.prompt);
+  }
+
+  // Profile OFF disables only the memory block.
+  if (memoryEnabled && memoryText && memoryText.trim()) {
+    parts.push(`<memory>\n${memoryText}\n</memory>`);
+  }
+
+  if (parts.length) {
+    out.push({
+      role: "system",
+      content: parts.join("\n\n---\n\n")
+    });
   }
   // ========================  
   for (const m of messages) {
@@ -1303,6 +1388,10 @@ async function apiMessages() {
       out.push(...assistantMessages(m));
     }
   }
+  // C3 (см. BC3-PATCH BEGIN): блок формата перед текущим запросом. B (цитаты истории)
+  // снят 28.11.2026: замеры v3-стенда — B off 9/9 прозы против 7/9 с B, JSON-наследие
+  // 0/3 против 2/3 на krea2 (Reports\v3-stand-2026-11-28.md).
+  appendFormatTail(out, imageModel);
   if (warns.length) toast("warn", "Изображения не отправлены", [...new Set(warns)].slice(0, 3).join("; "));
   return out;
 }
@@ -1387,9 +1476,8 @@ async function streamAnswer(m, el) {
     reasoningLimit: parseInt(store.get("reasoning_limit", 2048), 10) || 0,
     projection: projectionLoaded() ? !!settings.esp : false,
     mcp: (settings.mcp !== false && mcpInfo.tools > 0),
-    // Граница общего начала запроса для Strata: system-инструкция вместе с блоком <memory>
-    // идут первыми и одинаковы во всех диалогах, поэтому их помечаем как префикс (1 сообщение).
-    // Если system-сообщения нет (память выключена) — поле не отправляем.
+    // The complete system instruction is one message; prefixMessages marks that
+    // first message when present. Its content changes only when prompt settings change.
     prefixMessages: (body.messages.length > 1 && body.messages[0] && body.messages[0].role === "system") ? 1 : 0,
   }));
   if (settings.temperature > 0) {
@@ -1840,7 +1928,7 @@ function createMemoryModalHTML() {
       
       <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid var(--st-line, #333);">
         <div style="display: flex; gap: 10px; flex: 1; min-width: 0;">
-          <button class="st-btn st-btn--secondary" id="mem-tab-dossier" type="button" style="flex: 1; white-space: nowrap; background: var(--st-primary, #007bff); color: white;">Профили</button>
+          <button class="st-btn st-btn--secondary" id="mem-tab-dossier" type="button" style="flex: 1; white-space: nowrap; background: var(--st-btn-blue, #282880); color: white;">Профили</button>
           <button class="st-btn st-btn--secondary" id="mem-tab-system" type="button" style="flex: 1; white-space: nowrap;">System Prompt</button>
           <button class="st-btn st-btn--secondary" id="mem-tab-pending" type="button" style="flex: 1; white-space: nowrap;">Предложения (<span id="mem-pending-count">0</span>)</button>
 		</div>
@@ -1854,7 +1942,7 @@ function createMemoryModalHTML() {
 			<option value="">— не выбран —</option>
 		  </select>
 		  <!-- Edit -->
-		  <button class="st-btn" id="memory-edit-toggle" type="button" title="Редактировать профиль" aria-label="Edit" style="display: none; background: #dc3545; border: 1px solid #dc3545; color: #fff; height: 38px; width: 100px; padding: 0; border-radius: 6px; cursor: pointer; align-items: center; justify-content: center;">Edit</button>
+		  <button class="st-btn" id="memory-edit-toggle" type="button" title="Редактировать профиль" aria-label="Edit" style="display: none; background: #b90000; border: 1px solid #b90000; color: #fff; height: 38px; width: 100px; padding: 0; border-radius: 6px; cursor: pointer; align-items: center; justify-content: center;">Edit</button>
 		  
 		  <!-- +Новый -->
 		  <button class="st-btn st-btn--secondary" id="memory-profile-new" type="button" style="height: 38px; width: 100px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px;">+ Новый</button>
@@ -1925,8 +2013,8 @@ function createMemoryModalHTML() {
       <div id="mem-view-pending" style="flex: 1; padding: 16px; display: none; flex-direction: column; min-height: 0;">
         <div style="display: flex; gap: 10px; margin-bottom: 12px;">
           <input type="text" id="mem-search" class="st-input" placeholder="Поиск по фактам..." style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid var(--st-line, #333); background: var(--st-bg, #1e1e1e); color: var(--st-ink, #fff);">
-          <button class="st-btn st-btn--secondary" id="mem-approve-all" type="button" style="background: #28a745; color: white; border: none;">Approve Selected</button>
-          <button class="st-btn st-btn--secondary" id="mem-reject-all" type="button" style="background: #dc3545; color: white; border: none;">Reject Selected</button>
+          <button class="st-btn st-btn--secondary" id="mem-approve-all" type="button" style="background: #006400; color: white; border: none;">Approve Selected</button>
+          <button class="st-btn st-btn--secondary" id="mem-reject-all" type="button" style="background: #b90000; color: white; border: none;">Reject Selected</button>
         </div>
         <div id="mem-pending-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
       </div>
@@ -1979,7 +2067,7 @@ function switchMemoryTab(tabName) {
     const view = $(active.view);
     const btn = $(active.btn);
     if (view) view.style.display = "flex";
-    if (btn) btn.style.background = "var(--st-primary, #007bff)";
+    if (btn) btn.style.background = "var(--st-btn-blue, #282880)";
   }
   
   // Специфичные действия при переключении
@@ -2149,6 +2237,9 @@ async function loadSystemPrompt() {
     if (r.ok) {
       const data = await r.json();
       systemPromptText = data.content || "";
+      if (!systemPromptText.trim()) console.warn("[SystemPrompt] Файл системного промпта пуст: запрос уходит без базовых инструкций");
+    } else {
+      console.warn("[SystemPrompt] Не удалось загрузить системный промпт: HTTP", r.status);
     }
   } catch (e) { console.error("[SystemPrompt] Load error:", e); }
 }
@@ -2232,6 +2323,19 @@ updatePendingCount();
 // 4. Обработчики событий
 const memBtn = $("memory-btn");
 if (memBtn) {
+  // Restore and persist the image prompt-format selector independently of memory.
+  const imageModelSelect = $("image-model-select");
+  if (imageModelSelect) {
+    imageModelSelect.value = imageModel;
+    imageModelSelect.addEventListener("change", () => {
+      const next = imageModelSelect.value;
+      imageModel = (!next || Object.prototype.hasOwnProperty.call(IMAGE_ADAPTERS, next)) ? next : "";
+      store.set("image_model", imageModel);
+      imageModelSelect.value = imageModel;
+      const label = imageModel ? IMAGE_ADAPTERS[imageModel].label : "Stable Diffusion";
+      toast("info", "Формат промпта", label);
+    });
+  }
   memBtn.onclick = () => {
     memoryEnabled = !memoryEnabled;
     store.set("memory_enabled", memoryEnabled);
@@ -2804,7 +2908,7 @@ toast("info", `Скрыто из списка: ${facts.length} фактов`,
 
 // Загружаем память при старте
 loadMemory();
-loadSystemPrompt();
+ensureSystemPromptLoaded();
 
 // ---- Карточка «Подключения»: единственный редактор состояния подключений -----
 // Автологики нет: тип определяется только кнопкой «Определить», активное
